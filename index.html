@@ -481,7 +481,7 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
       <div class="prow"><b>Breakeven-Grenze</b><div><div class="fact"><input type="number" step="0.01" min="0" id="beTol" style="width:140px" aria-label="Breakeven-Grenze in Dollar"><span class="mute" style="font-size:14px">Trades zwischen minus und plus diesem Betrag zählen automatisch als Breakeven, etwa wegen Gebühren. 0 heißt: nur genau 0 $ oder manuell markiert.</span></div></div></div>
       <div class="prow"><b>Zeitraum der Equity-Kurve beim Öffnen</b><div><div class="seg" id="defR"><button data-r="7">1W</button><button data-r="30">1M</button><button data-r="90">3M</button><button data-r="ytd">YTD</button><button data-r="all">Alles</button></div></div></div>
     </div>
-    <div class="panel sec" id="sbSec" hidden><h2>Konto und Datenbank</h2><p class="d" id="sbInfo"></p><div class="fact"><button class="btn ghost" type="button" id="sbSync">Jetzt synchronisieren</button><button class="btn del" type="button" id="sbOut">Abmelden</button><span class="msg" id="sbMsg"></span></div></div>
+    <div class="panel sec" id="sbSec" hidden><h2>Konto und Datenbank</h2><p class="d" id="sbInfo"></p><div class="fact"><button class="btn ghost" type="button" id="sbSync">Jetzt synchronisieren</button><button class="btn del" type="button" id="sbOut">Abmelden</button><button class="btn del" type="button" id="sbWipe">Alle meine Daten löschen</button><span class="msg" id="sbMsg"></span></div></div>
     <div class="panel sec"><h2>Datensicherung</h2><p class="d" id="standNote" hidden style="color:var(--warn)">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Wenn du den Browserverlauf löschst, sind sie weg. Lade regelmäßig ein Backup herunter.</p><p class="d">Sichere alle Konten, Trades, Auszahlungen, Tagebucheinträge, Einstellungen und Chart-Bilder in einer Datei. Damit kannst du dein Journal auch auf eine andere Seite umziehen.</p>
       <div class="fact"><button class="btn" type="button" id="expB">Backup herunterladen</button><label class="btn ghost" style="cursor:pointer">Backup einlesen<input type="file" id="impF" accept=".json,application/json" hidden></label><span class="msg" id="bMsg"></span></div>
       <div class="fact" id="impC" hidden style="margin-top:14px"><span id="impT" class="msg"></span><button class="btn del" type="button" id="impGo">Importieren und alles ersetzen</button><button class="btn del" type="button" id="impNo">Abbrechen</button></div>
@@ -617,7 +617,7 @@ async function sbLoad(first){if(!sb||!sbUser)return;const rows=[];
   const acc=[],tr=[],po=[],no={};let cur=null,pr=null;
   rows.forEach(r=>{const x={...(r.data||{})},k=r.kind||x.kind;delete x.kind;if(k==='a')acc.push(x);else if(k==='t')tr.push(x);else if(k==='p')po.push(x);else if(k==='n'&&x.d)no[x.d]=x;else if(k==='s'){cur=x.cur;pr=x.prefs||null}});
   sbReady=true;const has=acc.length||tr.length;
-  if(first&&!has){if(!demo&&(S.accounts.length||S.trades.length)){pushAll();$('sbMsg').textContent='Deine bisherigen Daten aus diesem Browser wurden in die Datenbank übertragen.'}sbErr('Mit deiner Datenbank synchronisiert');sbFlush();return}
+  if(!has&&!sbQ.size){sbQ.clear();S=demoData();demo=true;if(pr){P=Object.assign({},DEF,pr);normP();applyPrefs(false)}if(cur)S.cur=cur;render();sbErr('Mit deiner Datenbank synchronisiert');return}
   if(sbQ.size){sbFlush();return}
   if(pr){const np=Object.assign({},DEF,pr);if(JSON.stringify(np)!==JSON.stringify(P)){P=np;normP();applyPrefs(false)}}
   if(has){demo=false;S={accounts:acc,trades:tr,payouts:po,notes:no,cur:cur||S.cur};saveLocal();render()}
@@ -629,15 +629,21 @@ async function sbStart(){
   const{data:{session}}=await sb.auth.getSession();
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&ses&&!sbUser){sbUser=ses.user;setTimeout(afterLogin,0)}if(ev==='SIGNED_OUT'){sbUser=null}});
   if(session){sbUser=session.user;afterLogin()}else showLogin(true,'')}
-async function afterLogin(){showLogin(false,'');$('sbSec').hidden=false;$('sbInfo').textContent=`Angemeldet als ${sbUser.email}. Deine Daten werden in deiner Supabase-Datenbank gespeichert und auf all deinen Geräten synchronisiert.`;$('standNote').hidden=true;sbErr('Lädt aus deiner Datenbank …');await sbLoad(true)}
+async function afterLogin(){showLogin(false,'');$('sbSec').hidden=false;$('sbInfo').textContent=`Angemeldet als ${sbUser.email}. Deine Daten werden in der Datenbank gespeichert, auf all deinen Geräten synchronisiert und sind nur für dein Konto sichtbar.`;$('standNote').hidden=true;sbErr('Lädt aus deiner Datenbank …');await sbLoad(true)}
 if(useSB){sbStart();
   $('lForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('lMsg').textContent='Anmeldung läuft …';const{error}=await sb.auth.signInWithPassword({email:$('lMail').value.trim(),password:$('lPass').value});
     if(error)$('lMsg').textContent=/confirm/i.test(error.message)?'Bitte bestätige zuerst den Link in deiner E-Mail.':'E-Mail oder Passwort ist falsch.';else $('lPass').value=''};
   $('lNew').onclick=async()=>{if(!sb)return;const em=$('lMail').value.trim(),pw=$('lPass').value;if(!em||pw.length<8){$('lMsg').textContent='Gib eine E-Mail und ein Passwort mit mindestens 8 Zeichen ein.';return}
     $('lMsg').textContent='Konto wird erstellt …';const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
     if(error){$('lMsg').textContent=/disabled|not allowed/i.test(error.message)?'Neue Konten sind gesperrt. Melde dich mit deinem bestehenden Konto an.':'Konto konnte nicht erstellt werden: '+error.message;return}
-    $('lMsg').textContent=data.session?'Konto erstellt.':'Fast fertig: Öffne den Link in der E-Mail, die wir dir geschickt haben, und melde dich dann hier an.'};
+    $('lMsg').textContent=data.session?'Konto erstellt. Willkommen!':'Fast fertig: Öffne den Link in der E-Mail, die wir dir geschickt haben, und melde dich dann hier an.'};
   $('sbOut').onclick=()=>armDel($('sbOut'),async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(LS)}catch(e){}idb.set('state',null).catch(()=>{});setTimeout(()=>location.reload(),300)});
+  $('sbWipe').onclick=()=>armDel($('sbWipe'),async()=>{$('sbMsg').textContent='Lösche alle Daten …';sbQ.clear();
+    const{error}=await sb.from('journal_items').delete().eq('user_id',sbUser.id);
+    try{for(;;){const{data}=await sb.storage.from('charts').list(sbUser.id,{limit:100});if(!data||!data.length)break;const{error:e2}=await sb.storage.from('charts').remove(data.map(f=>sbUser.id+'/'+f.name));if(e2)break}}catch(e){}
+    if(error){$('sbMsg').textContent='Löschen fehlgeschlagen. Versuch es nochmal.';return}
+    try{localStorage.removeItem(LS)}catch(e){}idb.set('state',null).catch(()=>{});
+    S=demoData();demo=true;resetAcc&&resetAcc();render();$('sbMsg').textContent='Alle deine Trades, Konten, Notizen und Bilder wurden gelöscht. Du kannst neu anfangen.'});
   $('sbSync').onclick=async()=>{$('sbMsg').textContent='Synchronisiere …';await sbFlush();await sbLoad(false);$('sbMsg').textContent='Alles ist auf dem neuesten Stand.'};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbUser&&!editId&&!busy)sbLoad(false)})}
 (async()=>{try{
