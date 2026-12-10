@@ -395,9 +395,13 @@ td .sub2{display:block;font-size:12px;color:var(--mute)}
     <div class="w2 fl"><span class="fll">Kontoart</span><div class="dir" id="aType"><button type="button" data-ty="prop">Prop-Firm</button><button type="button" data-ty="live" class="on">Eigenes Konto</button></div></div>
     <div id="aProp" hidden style="display:contents">
       <div class="fh">Regeln der Prop-Firm <span>Leer lassen, was es bei deiner Firma nicht gibt.</span></div>
+      <label class="w6">Vorlage <span class="mute" style="font-weight:400;margin-left:4px">(füllt die Regeln automatisch aus, prüfe sie trotzdem bei deiner Firma)</span><select id="aPre"><option value="">Keine Vorlage</option><option value="lf25">Lucid Flex 25K (Funded)</option><option value="lf50">Lucid Flex 50K (Funded)</option><option value="lf100">Lucid Flex 100K (Funded)</option><option value="lf150">Lucid Flex 150K (Funded)</option></select></label>
       <label class="w2">Tagesverlustlimit<input type="number" step="0.01" min="0" id="aDll" placeholder="1000"></label>
       <label class="w2">Max. Drawdown<input type="number" step="0.01" min="0" id="aDd" placeholder="2000"></label>
-      <label class="w2">Art des Drawdowns<select id="aDdT"><option value="trailstart">Trailing bis Startkapital</option><option value="trail">Trailing (immer)</option><option value="static">Statisch</option></select></label>
+      <label class="w2">Art des Drawdowns<select id="aDdT"><option value="trailstart">Trailing bis Startkapital</option><option value="lock">EOD Trailing mit Lock (z. B. Lucid Flex)</option><option value="trail">Trailing (immer)</option><option value="static">Statisch</option></select></label>
+      <label class="w2 lockf">Lock ab Tagesschluss über<input type="number" step="0.01" min="0" id="aLockAt" placeholder="26100"></label>
+      <label class="w2 lockf">Limit nach dem Lock<input type="number" step="0.01" min="0" id="aLockLvl" placeholder="25100"></label>
+      <div class="w2 lockf"></div>
       <label class="w2">Gewinnziel<input type="number" step="0.01" min="0" id="aTgt" placeholder="3000"></label>
       <label class="w2">Konsistenzregel (max. % bester Tag)<input type="number" step="1" min="1" max="100" id="aCons" placeholder="50"></label>
     </div>
@@ -691,14 +695,19 @@ function stats(tr){const be=tr.filter(isBE),w=tr.filter(t=>!isBE(t)&&t.pnl>0),l=
   return{n:tr.length,w:w.length,l:l.length,be:be.length,gw,gl,ga,la,best,worst,pnl:ga-la,wr:w.length+l.length?w.length/(w.length+l.length):null,pf:la?ga/la:ga?Infinity:null,rn:rr.length,sumR:rr.length?sR:null,avgR:rr.length?sR/rr.length:null}}
 function accBal(a){return(+a.start||0)+sum(S.trades.filter(t=>t.acc===a.id),t=>+t.pnl)-sum(S.payouts.filter(p=>p.acc===a.id),p=>+p.amt)}
 function events(sc){return[...sc.tr.map(t=>({t:t.t,v:+t.pnl,tr:t})),...sc.po.map(p=>({t:p.d+'T23:59',v:-(+p.amt),po:p}))].sort(byT)}
-function propStat(a){const tr=S.trades.filter(t=>t.acc===a.id).sort(byT);let perf=+a.start||0,peak=perf;const days={};
-  tr.forEach(t=>{perf+=+t.pnl;peak=Math.max(peak,perf);const d=t.t.slice(0,10);days[d]=(days[d]||0)+ +t.pnl});
-  const dd=+a.dd||0,st=+a.start||0,thr=dd?(a.ddType==='static'?st-dd:a.ddType==='trail'?peak-dd:Math.min(peak-dd,st)):null,profit=perf-st,best=Math.max(0,...Object.values(days));
-  return{today:days[ymd(new Date())]||0,dll:+a.dll||0,dd,thr,room:thr==null?null:perf-thr,profit,target:+a.target||0,cons:+a.cons||0,best,share:profit>0?best/profit:null}}
+function propStat(a){const st=+a.start||0,tr=S.trades.filter(t=>t.acc===a.id),po=S.payouts.filter(p=>p.acc===a.id);
+  const ev=[...tr.map(t=>({t:t.t,v:+t.pnl,tr:1})),...po.map(p=>({t:p.d+'T23:59',v:-(+p.amt)}))].sort(byT);
+  let bal=st,peakT=st;const closes={},days={};ev.forEach(e=>{bal+=e.v;peakT=Math.max(peakT,bal);const d=e.t.slice(0,10);closes[d]=bal;if(e.tr)days[d]=(days[d]||0)+e.v});
+  let peakE=st;Object.values(closes).forEach(v=>{peakE=Math.max(peakE,v)});
+  const dd=+a.dd||0,ty=a.ddType||'trailstart';let thr=null,locked=false,lockAt=null,lockLvl=null;
+  if(dd){if(ty==='static')thr=st-dd;else if(ty==='trail')thr=peakT-dd;else if(ty==='lock'){lockAt=+a.lockAt||st+dd+100;lockLvl=+a.lockLvl||st+100;locked=peakE>lockAt||po.length>0;thr=locked?lockLvl:Math.min(peakE-dd,lockLvl)}else thr=Math.min(peakT-dd,st)}
+  const profit=sum(tr,t=>+t.pnl),best=Math.max(0,...Object.values(days));
+  return{today:days[ymd(new Date())]||0,dll:+a.dll||0,dd,ty,thr,locked,lockAt,lockLvl,bal,room:thr==null?null:bal-thr,profit,target:+a.target||0,cons:+a.cons||0,best,share:profit>0?best/profit:null}}
 function pbar(l,v,f,cls,sub){return`<div class="pb"><div class="pbh"><span>${esc(l)}</span><b>${esc(v)}</b></div><div class="pbt"><i class="${cls}" style="width:${(Math.max(0,Math.min(1,f))*100).toFixed(1)}%"></i></div><div class="pbs">${esc(sub)}</div></div>`}
 function propHTML(a){const s=propStat(a),o=[];
   if(s.dll){const u=Math.max(0,-s.today),f=u/s.dll;o.push(pbar('Tagesverlust heute',`${fmt(u?-u:0)} von ${fmt(-s.dll)}`,f,f>=1?'b-dn':f>=.7?'b-warn':'b-ok',f>=1?'Tageslimit erreicht, heute nicht mehr traden':`Noch ${fmt(s.dll-u)} Luft für heute`))}
-  if(s.dd){const f=s.room/s.dd;o.push(pbar('Puffer bis Drawdown-Limit',fmt(s.room),f,s.room<=0?'b-dn':f<.3?'b-warn':'b-ok',s.room<=0?'Drawdown-Limit verletzt':`Limit liegt bei ${fmt(s.thr)}`))}
+  if(s.dd){const f=s.room/s.dd,sub=s.room<=0?'Drawdown-Limit verletzt':s.ty==='lock'?(s.locked?`Limit fest bei ${fmt(s.thr)} (gelockt), dein Puffer wächst mit jedem Gewinn`:`Limit bei ${fmt(s.thr)}, zieht zum Tagesschluss mit und lockt bei ${fmt(s.lockLvl)}, sobald ein Tag über ${fmt(s.lockAt)} schließt`):`Limit liegt bei ${fmt(s.thr)}`;
+    o.push(pbar('Puffer bis Drawdown-Limit',fmt(s.room),f,s.room<=0?'b-dn':f<.3?'b-warn':'b-ok',sub))}
   if(s.target){const f=s.profit/s.target;o.push(pbar('Gewinnziel',`${fmt(s.profit)} von ${fmt(s.target)}`,f,'b-acc',f>=1?'Ziel erreicht':`Noch ${fmt(s.target-s.profit)} bis zum Ziel`))}
   if(s.cons){const sh=s.share,bad=sh!=null&&sh*100>s.cons;o.push(pbar('Konsistenzregel',sh==null?'–':`Bester Tag ${pct(sh)}`,sh==null?0:sh/(s.cons/100),bad?'b-dn':'b-ok',sh==null?'Noch kein Gesamtgewinn':bad?`Über dem Maximum von ${s.cons} %, der beste Tag ist zu groß`:`Maximum ${s.cons} % vom Gesamtgewinn`))}
   return o.join('')||'<p class="mute" style="margin:0;font-size:14px">Für dieses Konto sind keine Regeln hinterlegt.</p>'}
@@ -976,12 +985,14 @@ function closeTrade(){$('ovl').classList.remove('show')}
 /* ---------- Konto-Formular ---------- */
 let aEdit=null,aTy='live';
 function setTy(v){aTy=v;$('aType').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.ty===v));$('aProp').hidden=v!=='prop'}
-function resetAcc(){aEdit=null;['aName','aBr','aStart','aDll','aDd','aTgt','aCons'].forEach(i=>$(i).value='');$('aDdT').value='trailstart';setTy('live');$('aBar').hidden=true;$('aForm').classList.remove('editing');$('aSave').textContent='Konto hinzufügen'}
+const PRE={lf25:[25000,1000,26100,25100],lf50:[50000,2000,52100,50100],lf100:[100000,3000,103100,100100],lf150:[150000,4500,154600,150100]};
+function lockVis(){document.querySelectorAll('.lockf').forEach(e=>e.hidden=$('aDdT').value!=='lock')}
+function resetAcc(){aEdit=null;['aName','aBr','aStart','aDll','aDd','aTgt','aCons','aLockAt','aLockLvl'].forEach(i=>$(i).value='');$('aPre').value='';$('aDdT').value='trailstart';lockVis();setTy('live');$('aBar').hidden=true;$('aForm').classList.remove('editing');$('aSave').textContent='Konto hinzufügen'}
 function startAccEdit(id){const a=S.accounts.find(x=>x.id===id);if(!a)return;aEdit=id;$('aName').value=a.name||'';$('aBr').value=a.broker||'';$('aStart').value=a.start??'';setTy(a.type==='prop'?'prop':'live');
-  $('aDll').value=a.dll||'';$('aDd').value=a.dd||'';$('aDdT').value=a.ddType||'trailstart';$('aTgt').value=a.target||'';$('aCons').value=a.cons||'';
+  $('aDll').value=a.dll||'';$('aDd').value=a.dd||'';$('aDdT').value=a.ddType||'trailstart';$('aLockAt').value=a.lockAt||'';$('aLockLvl').value=a.lockLvl||'';$('aPre').value='';lockVis();$('aTgt').value=a.target||'';$('aCons').value=a.cons||'';
   $('aBarT').textContent=`Du bearbeitest „${a.name}“.`;$('aBar').hidden=false;$('aForm').classList.add('editing');$('aSave').textContent='Änderungen speichern';$('aMsg').textContent='';$('aForm').scrollIntoView({behavior:'smooth',block:'start'})}
 $('aForm').onsubmit=e=>{e.preventDefault();leaveDemo();
-  const d={name:$('aName').value.trim(),broker:$('aBr').value.trim(),start:Math.round((num($('aStart').value)||0)*100)/100,type:aTy,dll:aTy==='prop'?num($('aDll').value):null,dd:aTy==='prop'?num($('aDd').value):null,ddType:$('aDdT').value,target:aTy==='prop'?num($('aTgt').value):null,cons:aTy==='prop'?num($('aCons').value):null};
+  const d={name:$('aName').value.trim(),broker:$('aBr').value.trim(),start:Math.round((num($('aStart').value)||0)*100)/100,type:aTy,dll:aTy==='prop'?num($('aDll').value):null,dd:aTy==='prop'?num($('aDd').value):null,ddType:$('aDdT').value,lockAt:aTy==='prop'&&$('aDdT').value==='lock'?num($('aLockAt').value):null,lockLvl:aTy==='prop'&&$('aDdT').value==='lock'?num($('aLockLvl').value):null,target:aTy==='prop'?num($('aTgt').value):null,cons:aTy==='prop'?num($('aCons').value):null};
   let a;if(aEdit){a=S.accounts.find(x=>x.id===aEdit);if(a)Object.assign(a,d)}else{a={id:uid(),...d};S.accounts.push(a)}
   if(a)put('a_'+a.id,{...a,kind:'a'});put('settings',{kind:'s',cur:S.cur,prefs:clone(P)});saveLocal();const was=aEdit;resetAcc();render();$('aMsg').textContent=was?`Konto „${a.name}“ gespeichert.`:`Konto „${a.name}“ hinzugefügt.`};
 
@@ -1048,6 +1059,9 @@ $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');setIm
 document.addEventListener('paste',e=>{if(!$('v-trades').classList.contains('on'))return;const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImg(it.getAsFile())}});
 $('eAll').onchange=e=>{$('tAcc').disabled=e.target.checked};
 $('eCancel').onclick=()=>{resetForm();$('tMsg').textContent='Bearbeiten abgebrochen.'};
+$('aDdT').onchange=lockVis;
+$('aPre').onchange=e=>{const v=PRE[e.target.value];if(!v)return;const[st,dd,la,ll]=v,k=st/1000;$('aStart').value=st;$('aDd').value=dd;$('aDdT').value='lock';$('aLockAt').value=la;$('aLockLvl').value=ll;$('aDll').value='';$('aTgt').value='';$('aCons').value='';
+  if(!$('aName').value.trim())$('aName').value=`LucidFlex ${k}K`;if(!$('aBr').value.trim())$('aBr').value='Lucid Trading';lockVis();$('aMsg').textContent=`Regeln für Lucid Flex ${k}K eingetragen: ${fmt(dd)} Max Loss, End of Day, lockt bei ${fmt(ll)} sobald ein Tag über ${fmt(la)} schließt.`};
 $('aType').onclick=e=>{const b=e.target.closest('button');if(b)setTy(b.dataset.ty)};
 $('aCancel').onclick=()=>{resetAcc();$('aMsg').textContent='Bearbeiten abgebrochen.'};
 $('q').oninput=renderTrades;$('qAcc').onchange=renderTrades;
@@ -1103,7 +1117,7 @@ document.addEventListener('click',e=>{const T=e.target;
 
 /* ---------- Start ---------- */
 if(!onClaude&&!useSB){$('sync').textContent='In diesem Browser gespeichert';$('standNote').hidden=false}
-$('tT').value=loc(new Date());$('jDate').value=ymd(new Date());$('pDate').value=ymd(new Date());
+lockVis();$('tT').value=loc(new Date());$('jDate').value=ymd(new Date());$('pDate').value=ymd(new Date());
 $('rng').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===String(rng)));
 paintMent();applyPrefs(false);render();route();
 }
