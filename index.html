@@ -481,6 +481,7 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
       <div class="prow"><b>Breakeven-Grenze</b><div><div class="fact"><input type="number" step="0.01" min="0" id="beTol" style="width:140px" aria-label="Breakeven-Grenze in Dollar"><span class="mute" style="font-size:14px">Trades zwischen minus und plus diesem Betrag zählen automatisch als Breakeven, etwa wegen Gebühren. 0 heißt: nur genau 0 $ oder manuell markiert.</span></div></div></div>
       <div class="prow"><b>Zeitraum der Equity-Kurve beim Öffnen</b><div><div class="seg" id="defR"><button data-r="7">1W</button><button data-r="30">1M</button><button data-r="90">3M</button><button data-r="ytd">YTD</button><button data-r="all">Alles</button></div></div></div>
     </div>
+    <div class="panel sec" id="sbSec" hidden><h2>Konto und Datenbank</h2><p class="d" id="sbInfo"></p><div class="fact"><button class="btn ghost" type="button" id="sbSync">Jetzt synchronisieren</button><button class="btn del" type="button" id="sbOut">Abmelden</button><span class="msg" id="sbMsg"></span></div></div>
     <div class="panel sec"><h2>Datensicherung</h2><p class="d" id="standNote" hidden style="color:var(--warn)">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Wenn du den Browserverlauf löschst, sind sie weg. Lade regelmäßig ein Backup herunter.</p><p class="d">Sichere alle Konten, Trades, Auszahlungen, Tagebucheinträge, Einstellungen und Chart-Bilder in einer Datei. Damit kannst du dein Journal auch auf eine andere Seite umziehen.</p>
       <div class="fact"><button class="btn" type="button" id="expB">Backup herunterladen</button><label class="btn ghost" style="cursor:pointer">Backup einlesen<input type="file" id="impF" accept=".json,application/json" hidden></label><span class="msg" id="bMsg"></span></div>
       <div class="fact" id="impC" hidden style="margin-top:14px"><span id="impT" class="msg"></span><button class="btn del" type="button" id="impGo">Importieren und alles ersetzen</button><button class="btn del" type="button" id="impNo">Abbrechen</button></div>
@@ -501,6 +502,20 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
 .dnote{white-space:pre-wrap;color:var(--ink2);line-height:1.6;margin:0}
 .x{background:none;border:0;color:var(--mute);width:40px;height:40px;border-radius:8px;font-size:22px}.x:hover{background:var(--s2);color:var(--ink)}
 </style>
+<style>
+.login{position:fixed;inset:0;z-index:40;background:var(--bg);display:grid;place-items:center;padding:20px}
+.login .box{width:min(400px,100%);display:grid;gap:14px}
+.login h1{font-size:28px}.login .sub{margin-top:-6px}
+.login label{display:grid;gap:7px;font-size:13px;color:var(--ink2);font-weight:500}
+.login .row2{display:flex;gap:10px;flex-wrap:wrap}.login .row2 .btn{flex:1}
+</style>
+<div class="login" id="login" hidden><form class="box panel" id="lForm" style="padding:28px" autocomplete="on">
+  <div class="brand" style="padding:0"><svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="var(--s3)"/><path d="M7 20.5l5-5.5 4 3 7-8.5" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Trading Journal</div>
+  <h1 id="lTitle">Anmelden</h1><p class="sub" id="lSub">Melde dich an, um dein Journal zu öffnen.</p>
+  <div id="lFields"><label>E-Mail<input type="email" id="lMail" autocomplete="username" required></label><label style="margin-top:12px">Passwort<input type="password" id="lPass" autocomplete="current-password" minlength="8" required></label></div>
+  <div class="row2"><button class="btn" type="submit" id="lGo">Anmelden</button><button class="btn ghost" type="button" id="lNew">Konto erstellen</button></div>
+  <div class="msg" id="lMsg" role="status"></div>
+</form></div>
 <div class="ovl" id="ovl" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dlg"><div class="ph"><h2 id="dTitle"></h2><button class="x" id="dClose" aria-label="Schließen">×</button></div><div class="bd" id="dBody"></div></div></div>
 </main>
 </div>
@@ -575,7 +590,18 @@ let localT=0;
 function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&Array.isArray(d.accounts)){localT=+d._t||0;return norm(d)}}catch(e){}return null}
 function saveLocal(){if(demo)return;const t=Date.now();try{localStorage.setItem(LS,JSON.stringify({...S,_t:t}))}catch(e){}idb.set('state',{t,data:JSON.parse(JSON.stringify(S))}).catch(()=>{})}
 let col=null,ready=false,assets=null;const pending=new Map();
-function put(id,data){if(demo)return;if(col&&ready){const p=data===null?col.doc(id).delete():col.doc(id).set(data);Promise.resolve(p).catch(()=>{})}else pending.set(id,data)}
+/* Supabase: nur auf der eigenen Website aktiv */
+const SB_URL='https://jflqdfohqhzisngvvmvk.supabase.co',SB_KEY='sb_publishable_VJh0h6doImj7xjrsT5NRNQ_qjiIrOb5',SB_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';
+const useSB=!onClaude&&!!SB_URL&&!!SB_KEY;let sb=null,sbUser=null,sbReady=false;const sbQ=new Map();let sbT=0;
+const sbErr=m=>{const e=$('sync');if(e)e.textContent=m};
+function sbQueue(id,data){sbQ.set(id,data);clearTimeout(sbT);sbT=setTimeout(sbFlush,400)}
+async function sbFlush(){if(!sb||!sbUser||!sbReady||!sbQ.size)return;const items=[...sbQ];sbQ.clear();
+  const ups=items.filter(([,d])=>d!==null).map(([id,d])=>({user_id:sbUser.id,id,kind:d.kind||'x',data:d,updated_at:new Date().toISOString()})),dels=items.filter(([,d])=>d===null).map(([id])=>id);
+  try{for(let i=0;i<ups.length;i+=400){const{error}=await sb.from('journal_items').upsert(ups.slice(i,i+400),{onConflict:'user_id,id'});if(error)throw error}
+    for(let i=0;i<dels.length;i+=200){const{error}=await sb.from('journal_items').delete().in('id',dels.slice(i,i+200));if(error)throw error}
+    sbErr('Mit deiner Datenbank synchronisiert')}
+  catch(e){items.forEach(([id,d])=>{if(!sbQ.has(id))sbQ.set(id,d)});sbErr('Sync fehlgeschlagen, neuer Versuch folgt');clearTimeout(sbT);sbT=setTimeout(sbFlush,8000)}}
+function put(id,data){if(demo)return;if(useSB){sbQueue(id,data);return}if(col&&ready){const p=data===null?col.doc(id).delete():col.doc(id).set(data);Promise.resolve(p).catch(()=>{})}else pending.set(id,data)}
 function flush(){for(const[id,d] of pending)put(id,d);pending.clear()}
 function pushAll(){S.accounts.forEach(a=>put('a_'+a.id,{...a,kind:'a'}));S.trades.forEach(t=>put('t_'+t.id,{...t,kind:'t'}));S.payouts.forEach(p=>put('p_'+p.id,{...p,kind:'p'}));Object.values(S.notes).forEach(n=>put('n_'+n.d,{...n,kind:'n'}));put('settings',{kind:'s',cur:S.cur,prefs:clone(P)})}
 function leaveDemo(){if(demo){demo=false;S=norm({cur:S.cur})}}
@@ -584,6 +610,36 @@ if(local&&(local.accounts.length||local.trades.length))S=local;else{S=demoData()
 idb.get('state').then(v=>{if(ready||!v||!v.data||(v.t||0)<=localT)return;const d=norm(v.data);if(!d.accounts.length&&!d.trades.length)return;S=d;demo=false;render()}).catch(()=>{});
 
 (async()=>{try{if(window.claude&&claude.use)assets=await claude.use('assets')}catch(e){}})();
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function showLogin(on,msg){$('login').hidden=!on;if(msg!==undefined)$('lMsg').textContent=msg}
+async function sbLoad(first){if(!sb||!sbUser)return;const rows=[];
+  for(let from=0;;from+=1000){const{data,error}=await sb.from('journal_items').select('id,kind,data').range(from,from+999);if(error){sbErr('Laden fehlgeschlagen');return}rows.push(...data);if(data.length<1000)break}
+  const acc=[],tr=[],po=[],no={};let cur=null,pr=null;
+  rows.forEach(r=>{const x={...(r.data||{})},k=r.kind||x.kind;delete x.kind;if(k==='a')acc.push(x);else if(k==='t')tr.push(x);else if(k==='p')po.push(x);else if(k==='n'&&x.d)no[x.d]=x;else if(k==='s'){cur=x.cur;pr=x.prefs||null}});
+  sbReady=true;const has=acc.length||tr.length;
+  if(first&&!has){if(!demo&&(S.accounts.length||S.trades.length)){pushAll();$('sbMsg').textContent='Deine bisherigen Daten aus diesem Browser wurden in die Datenbank übertragen.'}sbErr('Mit deiner Datenbank synchronisiert');sbFlush();return}
+  if(sbQ.size){sbFlush();return}
+  if(pr){const np=Object.assign({},DEF,pr);if(JSON.stringify(np)!==JSON.stringify(P)){P=np;normP();applyPrefs(false)}}
+  if(has){demo=false;S={accounts:acc,trades:tr,payouts:po,notes:no,cur:cur||S.cur};saveLocal();render()}
+  sbErr('Mit deiner Datenbank synchronisiert')}
+async function sbStart(){
+  showLogin(true,'Verbindung wird hergestellt …');$('lFields').hidden=true;$('lGo').hidden=true;$('lNew').hidden=true;
+  try{await loadScript(SB_LIB);sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){showLogin(true,'Die Datenbank ist gerade nicht erreichbar. Prüfe deine Internetverbindung und lade die Seite neu.');return}
+  $('lFields').hidden=false;$('lGo').hidden=false;$('lNew').hidden=false;
+  const{data:{session}}=await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&ses&&!sbUser){sbUser=ses.user;setTimeout(afterLogin,0)}if(ev==='SIGNED_OUT'){sbUser=null}});
+  if(session){sbUser=session.user;afterLogin()}else showLogin(true,'')}
+async function afterLogin(){showLogin(false,'');$('sbSec').hidden=false;$('sbInfo').textContent=`Angemeldet als ${sbUser.email}. Deine Daten werden in deiner Supabase-Datenbank gespeichert und auf all deinen Geräten synchronisiert.`;$('standNote').hidden=true;sbErr('Lädt aus deiner Datenbank …');await sbLoad(true)}
+if(useSB){sbStart();
+  $('lForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('lMsg').textContent='Anmeldung läuft …';const{error}=await sb.auth.signInWithPassword({email:$('lMail').value.trim(),password:$('lPass').value});
+    if(error)$('lMsg').textContent=/confirm/i.test(error.message)?'Bitte bestätige zuerst den Link in deiner E-Mail.':'E-Mail oder Passwort ist falsch.';else $('lPass').value=''};
+  $('lNew').onclick=async()=>{if(!sb)return;const em=$('lMail').value.trim(),pw=$('lPass').value;if(!em||pw.length<8){$('lMsg').textContent='Gib eine E-Mail und ein Passwort mit mindestens 8 Zeichen ein.';return}
+    $('lMsg').textContent='Konto wird erstellt …';const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(error){$('lMsg').textContent=/disabled|not allowed/i.test(error.message)?'Neue Konten sind gesperrt. Melde dich mit deinem bestehenden Konto an.':'Konto konnte nicht erstellt werden: '+error.message;return}
+    $('lMsg').textContent=data.session?'Konto erstellt.':'Fast fertig: Öffne den Link in der E-Mail, die wir dir geschickt haben, und melde dich dann hier an.'};
+  $('sbOut').onclick=()=>armDel($('sbOut'),async()=>{try{await sb.auth.signOut()}catch(e){}try{localStorage.removeItem(LS)}catch(e){}idb.set('state',null).catch(()=>{});setTimeout(()=>location.reload(),300)});
+  $('sbSync').onclick=async()=>{$('sbMsg').textContent='Synchronisiere …';await sbFlush();await sbLoad(false);$('sbMsg').textContent='Alles ist auf dem neuesten Stand.'};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&sbUser&&!editId&&!busy)sbLoad(false)})}
 (async()=>{try{
   if(!window.claude||!claude.use)return;
   const db=await claude.use('db');const user=await claude.use('user');if(!db||!user)return;
@@ -611,7 +667,7 @@ const accName=id=>(S.accounts.find(a=>a.id===id)||{}).name||'–';
 const pct=v=>(v*100).toFixed(1).replace('.',',')+' %';
 const fR=v=>(v>0?'+':'')+v.toFixed(2).replace('.',',')+' R';
 const rOf=t=>+t.risk>0?(+t.pnl)/(+t.risk):null;
-const imgOk=v=>typeof v==='string'&&(v.startsWith('/_blob/')||v.startsWith('https://')||/^data:image\/(jpeg|png|webp);base64,/.test(v));
+const imgOk=v=>typeof v==='string'&&(/^sb:[\w\-\/.]+$/.test(v)||v.startsWith('/_blob/')||v.startsWith('https://')||/^data:image\/(jpeg|png|webp);base64,/.test(v));
 const rulesTxt=v=>v===true?'<span class="rl y">Ja</span>':v===false?'<span class="rl n">Nein</span>':'<span class="mute">–</span>';
 const catOf=id=>P.cats.find(c=>c.id===id);
 function vals(t,c){const x=t.setup&&typeof t.setup==='object'&&c.id in t.setup?t.setup[c.id]:t[c.id];if(Array.isArray(x))return x.filter(v=>typeof v==='string'&&v);return typeof x==='string'&&x?[x]:[]}
@@ -863,7 +919,12 @@ function shrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObj
 const toData=b=>new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=j;fr.readAsDataURL(b)});
 function setImg(f){if(!f||!/^image\//.test(f.type))return;imgBlob=f;$('dropI').src=URL.createObjectURL(f);$('dropI').hidden=false;$('dropT').hidden=true;$('imgX').hidden=false}
 function clearImg(){imgBlob=null;keepImg=null;$('tImg').value='';$('dropI').hidden=true;$('dropI').removeAttribute('src');$('dropT').hidden=false;$('imgX').hidden=true}
+const urlC={};
+async function imgURL(v){if(!v.startsWith('sb:'))return v;const c=urlC[v];if(c&&c.x>Date.now())return c.u;const{data,error}=await sb.storage.from('charts').createSignedUrl(v.slice(3),3600);if(error)throw error;urlC[v]={u:data.signedUrl,x:Date.now()+3400e3};return data.signedUrl}
+function setSrc(el,v){if(!v.startsWith('sb:')){el.src=v;return}if(!sb)return;imgURL(v).then(u=>{el.src=u}).catch(()=>{el.alt='Bild konnte nicht geladen werden'})}
+async function sbUpload(blob){const path=`${sbUser.id}/${uid()}.jpg`;const{error}=await sb.storage.from('charts').upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;return'sb:'+path}
 async function storeImg(){if(!imgBlob)return null;
+  if(sb&&sbUser){try{return await sbUpload(await shrink(imgBlob,2000,.85))}catch(e){$('tMsg').textContent='Bild-Upload fehlgeschlagen, das Bild wird lokal gespeichert.'}}
   if(assets){try{const b=await shrink(imgBlob,2000,.88);const a=await assets.upload(b);return a.url||('/_blob/'+a.id)}catch(e){}}
   try{return await toData(onClaude?await shrink(imgBlob,1100,.72):await shrink(imgBlob,1600,.8))}catch(e){return null}}
 function resetForm(){editId=null;$('tForm').classList.remove('editing');$('ebar').hidden=true;$('eAllW').hidden=true;$('tSave').textContent='Trade speichern';$('tAcc').disabled=false;
@@ -875,7 +936,7 @@ function startEdit(id){const t=S.trades.find(x=>x.id===id);if(!t||demo)return;cl
   setDir(t.dir==='short'?'short':'long');$('tQty').value=t.qty||1;$('tEntry').value=t.entry??'';$('tStop').value=t.stop??'';$('tExit').value=t.exit??'';
   $('tPnl').value=t.pnl;$('tRisk').value=+t.risk>0?t.risk:'';$('tBe').checked=t.be===true;ment=t.ment||null;paintMent();setRule(t.rules===true||t.rules===false?t.rules:null);$('tNote').value=t.note||'';
   for(const k in sel)delete sel[k];P.cats.forEach(c=>{sel[c.id]=vals(t,c)});fillFormOpts();
-  clearImg();if(imgOk(t.img)){keepImg=t.img;$('dropI').src=t.img;$('dropI').hidden=false;$('dropT').hidden=true;$('imgX').hidden=false}
+  clearImg();if(imgOk(t.img)){keepImg=t.img;setSrc($('dropI'),t.img);$('dropI').hidden=false;$('dropT').hidden=true;$('imgX').hidden=false}
   $('eTxt').textContent=`Du bearbeitest ${t.sym} vom ${dShow(t.t)}. Ändere, was du willst, und speichere.`;$('ebar').hidden=false;$('tForm').classList.add('editing');$('tSave').textContent='Änderungen speichern';
   if(sib.length>1){$('eAllW').hidden=false;$('eAll').checked=true;$('eAllT').textContent=`Für alle ${sib.length} Konten des Copy Trades übernehmen`;$('tAcc').disabled=true}else $('tAcc').disabled=false;
   $('calcH').textContent='';$('tMsg').textContent='';location.hash='trades';setTimeout(()=>{$('tForm').scrollIntoView({behavior:'smooth',block:'start'})},60)}
@@ -897,11 +958,12 @@ $('tForm').onsubmit=async e=>{e.preventDefault();if(busy)return;if(demo||!S.acco
 function openTrade(id){const t=S.trades.find(x=>x.id===id);if(!t)return;const sib=t.grp?S.trades.filter(x=>x.grp===t.grp):[t];
   $('dTitle').textContent=`${t.sym} ${t.dir==='short'?'Short':'Long'}, ${dShow(t.t)}`;
   const f=v=>v==null||v===''?'–':esc(String(v).replace('.',','));
-  $('dBody').innerHTML=(imgOk(t.img)?`<img class="shot" src="${esc(t.img)}" alt="Chart zum Trade ${esc(t.sym)}">`:'')+
+  $('dBody').innerHTML=(imgOk(t.img)?`<img class="shot" data-src="${esc(t.img)}" alt="Chart zum Trade ${esc(t.sym)}">`:'')+
    `<div class="kv"><div><span>Ergebnis</span><b class="${isBE(t)?'':t.pnl>=0?'up':'dn'}">${esc(fmt(+t.pnl,true))}${isBE(t)?' '+beTag:''}</b></div><div><span>R</span><b>${rOf(t)==null?'–':esc(fR(rOf(t)))}</b></div><div><span>Risiko</span><b>${+t.risk>0?esc(fmt(+t.risk)):'–'}</b></div><div><span>Kontrakte</span><b>${f(t.qty)}</b></div><div><span>Einstieg</span><b>${f(t.entry)}</b></div><div><span>Stop-Loss</span><b>${f(t.stop)}</b></div><div><span>Ausstieg</span><b>${f(t.exit)}</b></div><div><span>Mental</span><b>${t.ment?esc(t.ment)+' von 10':'–'}</b></div><div><span>Regeln eingehalten</span><b>${rulesTxt(t.rules)}</b></div><div><span>${sib.length>1?'Konten (Copy Trade)':'Konto'}</span><b style="white-space:normal">${sib.map(x=>esc(accName(x.acc))).join(', ')}</b></div></div>`+
    (P.cats.length?`<div class="kv">${P.cats.map(c=>`<div style="grid-column:1/-1"><span>${esc(c.name)}</span><b style="white-space:normal">${vals(t,c).map(x=>`<span class="tg">${esc(x)}</span>`).join('')||'–'}</b></div>`).join('')}</div>`:'')+
    (t.note?`<p class="dnote">${esc(t.note)}</p>`:'<p class="mute" style="margin:0">Keine Notiz zu diesem Trade.</p>')+
    (demo?'':`<div class="acts" style="flex-wrap:wrap"><button class="btn" data-edit="${esc(t.id)}">Bearbeiten</button><button class="btn del" data-del="${esc(t.id)}">Diesen Trade löschen</button>${sib.length>1?`<button class="btn del" data-delg="${esc(t.grp)}">Auf allen ${sib.length} Konten löschen</button>`:''}</div>`);
+  $('dBody').querySelectorAll('img[data-src]').forEach(el=>setSrc(el,el.dataset.src));
   $('ovl').classList.add('show');$('dClose').focus()}
 function closeTrade(){$('ovl').classList.remove('show')}
 
@@ -920,7 +982,7 @@ $('aForm').onsubmit=e=>{e.preventDefault();leaveDemo();
 /* ---------- Export und Import ---------- */
 let impData=null;
 $('expB').onclick=async()=>{const m=$('bMsg');m.textContent='Backup wird erstellt …';
-  const imgs={};for(const t of S.trades){if(typeof t.img==='string'&&t.img.startsWith('/_blob/')&&!imgs[t.img]){try{imgs[t.img]=await toData(await (await fetch(t.img)).blob())}catch(e){}}}
+  const imgs={};for(const t of S.trades){if(typeof t.img==='string'&&(t.img.startsWith('/_blob/')||t.img.startsWith('sb:'))&&!imgs[t.img]){try{imgs[t.img]=await toData(await (await fetch(await imgURL(t.img))).blob())}catch(e){}}}
   const data={app:'trading-journal',version:2,exported:new Date().toISOString(),cur:S.cur,prefs:P,accounts:S.accounts,trades:S.trades,payouts:S.payouts,notes:S.notes,images:imgs};
   let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
   const name=`trading-journal-backup-${ymd(new Date())}.json`,blob=new Blob([JSON.stringify(data)],{type:'application/json'});
@@ -936,13 +998,15 @@ $('impNo').onclick=()=>{impData=null;$('impC').hidden=true};
 $('impGo').onclick=()=>armDel($('impGo'),async()=>{const d=impData;if(!d)return;$('impC').hidden=true;$('bMsg').textContent='Import läuft …';
   const map={},imgs=d.images&&typeof d.images==='object'?d.images:{};
   for(const[k,v] of Object.entries(imgs)){if(typeof v!=='string'||!/^data:image\//.test(v))continue;
+    if(sb&&sbUser){try{map[k]=await sbUpload(await (await fetch(v)).blob());continue}catch(e){}}
     if(assets){try{const b=await (await fetch(v)).blob(),a=await assets.upload(b);map[k]=a.url||('/_blob/'+a.id);continue}catch(e){}}map[k]=v}
   const clean=s=>typeof s==='string'?s:'';
-  const nd=norm(d);nd.trades=nd.trades.filter(t=>t&&typeof t.id==='string'&&typeof t.t==='string'&&isFinite(+t.pnl)).map(t=>({...t,pnl:+t.pnl,img:map[t.img]||(imgOk(t.img)&&!String(t.img).startsWith('/_blob/')?t.img:null)}));
+  const nd=norm(d);nd.trades=nd.trades.filter(t=>t&&typeof t.id==='string'&&typeof t.t==='string'&&isFinite(+t.pnl)).map(t=>({...t,pnl:+t.pnl,img:map[t.img]||(imgOk(t.img)&&!/^(\/_blob\/|sb:)/.test(String(t.img))?t.img:null)}));
   nd.accounts=nd.accounts.filter(a=>a&&typeof a.id==='string').map(a=>({...a,name:clean(a.name)||'Konto',start:+a.start||0}));
   nd.payouts=nd.payouts.filter(p=>p&&typeof p.id==='string'&&isFinite(+p.amt));
   const notes={};for(const[k,n] of Object.entries(nd.notes))if(n&&/^\d{4}-\d{2}-\d{2}$/.test(k))notes[k]={d:k,plan:clean(n.plan),review:clean(n.review)};nd.notes=notes;
-  if(!demo){S.accounts.forEach(a=>put('a_'+a.id,null));S.trades.forEach(t=>put('t_'+t.id,null));S.payouts.forEach(p=>put('p_'+p.id,null));Object.keys(S.notes).forEach(k=>put('n_'+k,null))}
+  if(!demo){const keep=new Set([...nd.accounts.map(a=>'a_'+a.id),...nd.trades.map(t=>'t_'+t.id),...nd.payouts.map(p=>'p_'+p.id),...Object.keys(nd.notes).map(k=>'n_'+k)]),del=id=>{if(!keep.has(id))put(id,null)};
+    S.accounts.forEach(a=>del('a_'+a.id));S.trades.forEach(t=>del('t_'+t.id));S.payouts.forEach(p=>del('p_'+p.id));Object.keys(S.notes).forEach(k=>del('n_'+k))}
   demo=false;S=nd;if(d.prefs&&typeof d.prefs==='object'){P=Object.assign({},DEF,d.prefs);normP()}
   pushAll();saveLocal();applyPrefs(false);render();impData=null;$('bMsg').textContent=`Import fertig: ${S.accounts.length} Konten und ${S.trades.length} Trades.`});
 
@@ -1032,7 +1096,7 @@ document.addEventListener('click',e=>{const T=e.target;
   const a=T.closest('[data-dacc]');if(a)return armDel(a,()=>{const id=a.dataset.dacc;S.trades.filter(t=>t.acc===id).forEach(t=>put('t_'+t.id,null));S.payouts.filter(p=>p.acc===id).forEach(p=>put('p_'+p.id,null));S.trades=S.trades.filter(t=>t.acc!==id);S.payouts=S.payouts.filter(p=>p.acc!==id);S.accounts=S.accounts.filter(x=>x.id!==id);put('a_'+id,null);if(aEdit===id)resetAcc();saveLocal();render()})});
 
 /* ---------- Start ---------- */
-if(!onClaude){$('sync').textContent='In diesem Browser gespeichert';$('standNote').hidden=false}
+if(!onClaude&&!useSB){$('sync').textContent='In diesem Browser gespeichert';$('standNote').hidden=false}
 $('tT').value=loc(new Date());$('jDate').value=ymd(new Date());$('pDate').value=ymd(new Date());
 $('rng').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===String(rng)));
 paintMent();applyPrefs(false);render();route();
