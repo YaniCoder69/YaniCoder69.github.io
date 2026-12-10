@@ -547,8 +547,8 @@ const SW={up:[['#45c46b','Grün'],['#2fbf8f','Smaragd'],['#22c3d6','Türkis'],['
   dn:[['#e5484d','Rot'],['#f2646e','Koralle'],['#f08c3a','Orange'],['#f472b6','Pink'],['#a78bfa','Violett'],['#9a9aa2','Grau']],
   acc:[[null,'Passend zum Farbschema'],['#e2b25c','Gold'],['#8b9cff','Indigo'],['#5eead4','Türkis'],['#f4f4f5','Weiß'],['#f9a8d4','Rosa'],['#fb923c','Orange']]};
 const DCATS=[{id:'targets',name:'Targets',multi:true,items:['Data High/Low','Low Resistance Liquidity','High/Low im FVG','Equal Highs/Lows','Relative Equal Highs/Lows','Unmitigated FVG']},
-  {id:'htf',name:'HTF-Bereich',multi:false,items:['4h FVG','1h FVG','Daily FVG']},{id:'manip',name:'Manipulation',multi:false,items:['15min Manipulation','5min Manipulation','1h Manipulation']},
-  {id:'trig',name:'Entry-Trigger',multi:false,items:['1min IFVG über 50 % des Manipulationslegs','1min IFVG','5min IFVG']}];
+  {id:'htf',name:'HTF-Bereich',multi:true,items:['4h FVG','1h FVG','Daily FVG']},{id:'manip',name:'Manipulation',multi:true,items:['15min Manipulation','5min Manipulation','1h Manipulation']},
+  {id:'trig',name:'Entry-Trigger',multi:true,items:['1min IFVG über 50 % des Manipulationslegs','1min IFVG','5min IFVG']}];
 const DL=Object.fromEntries(DCATS.map(c=>[c.id,c.items]));
 const DINST=[{sym:'MNQ',pv:2,fee:0},{sym:'NQ1!',pv:20,fee:0},{sym:'ES1!',pv:50,fee:0}];
 const DEF={pal:'espresso',up:null,dn:null,acc:null,range:'all'},DCOL={up:'#45c46b',dn:'#e5484d'};
@@ -556,7 +556,7 @@ let P=Object.assign({},DEF,(()=>{try{const p=JSON.parse(localStorage.getItem('tj
 function normP(){if(!PALS.some(x=>x[0]===P.pal))P.pal='espresso';
   if(!Array.isArray(P.inst)||!P.inst.length)P.inst=clone(DINST);P.inst=P.inst.filter(i=>i&&typeof i.sym==='string').map(i=>({sym:i.sym,pv:num(i.pv)||0,fee:num(i.fee)||0}));
   if(!Array.isArray(P.cats)){const l=P.lists&&typeof P.lists==='object'?P.lists:{};P.cats=clone(DCATS).map(c=>({...c,items:Array.isArray(l[c.id])?l[c.id].filter(x=>typeof x==='string'):c.items}))}
-  P.cats=P.cats.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,name:typeof c.name==='string'&&c.name.trim()?c.name:'Kategorie',multi:!!c.multi,items:Array.isArray(c.items)?c.items.filter(x=>typeof x==='string'):[]}));delete P.lists}
+  P.cats=P.cats.filter(c=>c&&typeof c.id==='string').map(c=>({id:c.id,name:typeof c.name==='string'&&c.name.trim()?c.name:'Kategorie',multi:!!c.multi,items:Array.isArray(c.items)?c.items.filter(x=>typeof x==='string'):[]}));delete P.lists;if(!P.mAll){P.cats.forEach(c=>{c.multi=true});P.mAll=1}}
 normP();
 let rng=P.range==='all'||P.range==='ytd'?P.range:+P.range||'all';
 const okHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
@@ -1108,7 +1108,7 @@ document.addEventListener('click',e=>{const T=e.target;
   const ld=T.closest('[data-ldel]');if(ld){const c=catOf(ld.dataset.ldel),i=+ld.dataset.li;if(!c)return;const v=c.items[i];c.items.splice(i,1);applyPrefs(true);$('pfMsg').textContent=`„${v}“ gelöscht. Bisherige Trades behalten den Eintrag.`;return}
   const la=T.closest('[data-ladd]');if(la){const k=la.dataset.ladd,c=catOf(k),inp=document.querySelector(`[data-lnew="${k}"]`),v=inp?inp.value.trim():'';if(c&&v&&!c.items.includes(v)){c.items.push(v);applyPrefs(true);const n=document.querySelector(`[data-lnew="${k}"]`);if(n)n.focus();$('pfMsg').textContent=`„${v}“ zu ${c.name} hinzugefügt.`}return}
   const cmv=T.closest('[data-cmv]');if(cmv){const i=+cmv.dataset.cmv,j=i+ +cmv.dataset.dir,l=P.cats;if(j>=0&&j<l.length){[l[i],l[j]]=[l[j],l[i]];applyPrefs(true);render()}return}
-  if(T.closest('#cAdd')){const v=$('cNew').value.trim();if(!v)return $('cNew').focus();P.cats.push({id:'c'+uid(),name:v,multi:false,items:[]});applyPrefs(true);render();$('pfMsg').textContent=`Kategorie „${v}“ angelegt. Füge jetzt Einträge hinzu.`;const n=document.querySelector(`[data-lnew="${P.cats[P.cats.length-1].id}"]`);if(n)n.focus();return}
+  if(T.closest('#cAdd')){const v=$('cNew').value.trim();if(!v)return $('cNew').focus();P.cats.push({id:'c'+uid(),name:v,multi:true,items:[]});applyPrefs(true);render();$('pfMsg').textContent=`Kategorie „${v}“ angelegt. Füge jetzt Einträge hinzu.`;const n=document.querySelector(`[data-lnew="${P.cats[P.cats.length-1].id}"]`);if(n)n.focus();return}
   const cd=T.closest('[data-cdel]');if(cd)return armDel(cd,()=>{const c=catOf(cd.dataset.cdel);if(!c)return;P.cats=P.cats.filter(x=>x!==c);delete sel[c.id];applyPrefs(true);render();$('pfMsg').textContent=`Kategorie „${c.name}“ gelöscht. Die Angaben in alten Trades bleiben gespeichert, werden aber nicht mehr angezeigt.`});
   const dg=T.closest('[data-delg]');if(dg)return armDel(dg,()=>{const g=dg.dataset.delg;S.trades.filter(t=>t.grp===g).forEach(t=>put('t_'+t.id,null));S.trades=S.trades.filter(t=>t.grp!==g);saveLocal();closeTrade();if(editId&&!S.trades.some(t=>t.id===editId))resetForm();render()});
   const d=T.closest('[data-del]');if(d)return armDel(d,()=>{const id=d.dataset.del;S.trades=S.trades.filter(t=>t.id!==id);put('t_'+id,null);saveLocal();closeTrade();if(editId===id)resetForm();render()});
