@@ -67,7 +67,9 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="var(--s3)"/><path d="M7 20.5l5-5.5 4 3 7-8.5" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="23" cy="9.5" r="2" fill="var(--up)"/></svg>Trading Journal</div>
   <nav class="nav">
     <a href="#dashboard" data-v="dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-6M22 19H2"/></svg>Dashboard</a>
+    <a href="#markt" data-v="markt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 4 4-7 5 6"/><circle cx="21" cy="14" r="0.5"/></svg>Markt</a>
     <a href="#trades" data-v="trades"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Trades</a>
+    <a href="#datenbank" data-v="datenbank"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Setup-Datenbank</a>
     <a href="#auswertung" data-v="auswertung"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 13l2-3 2 2 2-3"/></svg>Auswertung</a>
     <a href="#tagebuch" data-v="tagebuch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>Tagebuch</a>
     <a href="#konten" data-v="konten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/></svg>Konten</a>
@@ -302,6 +304,37 @@ tbody tr.clk{cursor:pointer}
 @media(max-width:520px){.form .w2,.form .w3{grid-column:1/-1}.scale{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
+<style>
+.mkstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.mkc{background:var(--s1);padding:16px 20px;min-height:104px}.mkc .meta{white-space:normal}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--mute)}.live.on i{background:var(--up);box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 20%,transparent)}
+.sg{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:13px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.sg:last-child{border-bottom:0}.sg time{font-size:13px;color:var(--mute);white-space:nowrap}.sg b{font-weight:600}.sg .d{font-size:13px;color:var(--mute);margin-top:2px}
+.kb{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px;background:var(--s3);color:var(--ink2)}
+.kb.trigger.long{background:var(--up);color:#0d1a10}.kb.trigger.short{background:var(--dn);color:#fff}
+.kb.zone{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}
+.kb.sweep.long{background:color-mix(in srgb,var(--up) 15%,transparent);color:var(--up)}.kb.sweep.short{background:color-mix(in srgb,var(--dn) 15%,transparent);color:var(--dn)}
+.lv{display:grid;gap:0}
+.lvr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line);font-size:14px}
+.lvr:last-child{border-bottom:0}.lvr span{color:var(--mute)}.lvr b{font-weight:600;white-space:nowrap}
+.lvh{padding:12px 20px 6px;font-size:12px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--line)}
+@media(max-width:980px){.mkstrip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.mkstrip{grid-template-columns:minmax(0,1fr)}.sg,.lvr,.lvh{padding-inline:14px}}
+</style>
+<section class="view wrap" id="v-markt">
+  <div class="top"><div><h1>Markt</h1><p class="sub" id="mkSub">Live-Daten von deinem TradingView-Indikator.</p></div>
+    <div class="fact"><span class="live" id="mkLive"><i></i>Getrennt</span><button class="btn ghost" type="button" id="mkNot">Browser-Benachrichtigungen an</button></div></div>
+  <div class="panel nodata" id="mkOff" hidden></div>
+  <div id="mkOn">
+    <div class="mkstrip" id="mkStrip"></div>
+    <div class="duo">
+      <div class="panel"><div class="ph"><h2>Signale</h2><div class="seg" id="mkF"><button data-f="sig" class="on">Signale</button><button data-f="trigger">Nur Trigger</button><button data-f="all">Alles inkl. Marktlage</button></div></div><div class="list" id="mkList"></div></div>
+      <div class="panel"><div class="ph"><h2>Level und Zonen</h2><span class="mute" style="font-size:13px" id="mkSym"></span></div><div class="lv" id="mkLv"></div></div>
+    </div>
+  </div>
+</section>
+
 <section class="view wrap" id="v-trades">
   <div class="top"><div><h1>Trades</h1><p class="sub">Mit Preisen und Kontrakten rechnet das Journal P&amp;L, Risiko und R selbst aus.</p></div></div>
   <form class="panel form" id="tForm" autocomplete="off">
@@ -328,7 +361,7 @@ tbody tr.clk{cursor:pointer}
     <div class="w2 fl"><span class="fll">Regeln eingehalten?</span><div class="dir yn" id="tRule"><button type="button" data-y="1">Ja</button><button type="button" data-y="0">Nein</button></div></div>
     <label class="w4">Notiz und Erklärung zum Trade<textarea id="tNote" rows="6" placeholder="Warum bist du eingestiegen? Wie lief der Trade, was nimmst du mit?" maxlength="4000" style="min-height:150px"></textarea></label>
     <div class="w2 fl"><span class="fll">Chart-Bild</span><label class="drop" id="drop"><input type="file" id="tImg" accept="image/*" hidden><span id="dropT">Bild auswählen, hierher ziehen oder mit Strg+V einfügen</span><img id="dropI" alt="" hidden></label><button type="button" class="btn del" id="imgX" hidden>Bild entfernen</button></div>
-    <div class="w6 fact"><button class="btn" type="submit" id="tSave">Trade speichern</button><label class="eall" id="eAllW" hidden><input type="checkbox" id="eAll" checked> <span id="eAllT"></span></label><span class="msg" id="tMsg"></span></div>
+    <div class="w6 fact"><button class="btn" type="submit" id="tSave">Trade speichern</button><label class="eall libchk"><input type="checkbox" id="tLib"> In Setup-Datenbank speichern</label><label class="eall" id="eAllW" hidden><input type="checkbox" id="eAll" checked> <span id="eAllT"></span></label><span class="msg" id="tMsg"></span></div>
   </form>
   <div class="filters"><input id="q" placeholder="Nach Symbol, Setup oder Notiz suchen" aria-label="Suchen"><select id="qAcc" aria-label="Konto"></select></div>
   <div class="panel tscroll"><table class="stack"><thead><tr><th>Datum</th><th>Konto</th><th>Symbol</th><th>Richtung</th><th class="n">P&amp;L</th><th class="n">R</th><th>Setup</th><th class="n">Mental</th><th>Regeln</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
@@ -344,6 +377,29 @@ tbody tr.clk{cursor:pointer}
 td .sub2{display:block;font-size:12px;color:var(--mute)}
 @media(max-width:800px){.ins{grid-template-columns:minmax(0,1fr)}.pbar{width:60px}}
 </style>
+<style>
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.dbc{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;color:inherit;font:inherit;border:1px solid var(--line)}
+.dbc:hover{border-color:var(--line2)}
+.dbc .im{aspect-ratio:16/9;background:var(--s2);display:grid;place-items:center;color:var(--mute);font-size:13px;overflow:hidden;border-bottom:1px solid var(--line)}
+.dbc .im img{width:100%;height:100%;object-fit:cover;display:block}
+.dbc .bd{padding:14px 16px 16px;display:grid;gap:8px}
+.dbc .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.dbc .hd b{font-weight:600;font-size:15px}
+.dbc .ds{font-size:13px;color:var(--ink2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.dbf{display:grid;gap:12px;margin-bottom:18px}
+.dbf .row1{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.dbf .row1 input{flex:1;min-width:200px}
+.dbcat{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.dbcat>span{font-size:13px;color:var(--mute);min-width:110px}
+.dbcat .chipsel{min-height:32px;font-size:13px;padding:0 12px}
+</style>
+<section class="view wrap" id="v-datenbank">
+  <div class="top"><div><h1>Setup-Datenbank</h1><p class="sub" id="dbSub">Deine Referenz-Trades mit Bild, Beschreibung und Setup.</p></div></div>
+  <div class="dbf panel" style="padding:16px 18px">
+    <div class="row1"><input id="dbQ" placeholder="In Beschreibung, Setup oder Symbol suchen" aria-label="Suchen"><div class="seg" id="dbRes"><button data-r="all" class="on">Alle</button><button data-r="w">Gewinner</button><button data-r="l">Verlierer</button><button data-r="be">BE</button></div><select id="dbSort" aria-label="Sortierung"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option><option value="r">Bestes R zuerst</option></select></div>
+    <div id="dbCats" class="dbf" style="margin:0"></div>
+  </div>
+  <div class="dbgrid" id="dbGrid"></div>
+</section>
+
 <section class="view wrap" id="v-auswertung">
   <div class="top"><div><h1>Auswertung</h1><p class="sub">Finde heraus, welche Setups, Zeiten und Zustände dir Geld bringen.</p></div>
     <div class="fact"><select id="aAcc" aria-label="Konto"></select><div class="seg" id="aRng"><button data-r="30">1M</button><button data-r="90">3M</button><button data-r="ytd">YTD</button><button data-r="all" class="on">Alles</button></div></div></div>
@@ -634,7 +690,7 @@ async function sbStart(){
   const{data:{session}}=await sb.auth.getSession();
   sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='SIGNED_IN'&&ses&&!sbUser){sbUser=ses.user;setTimeout(afterLogin,0)}if(ev==='SIGNED_OUT'){sbUser=null}});
   if(session){sbUser=session.user;afterLogin()}else showLogin(true,'')}
-async function afterLogin(){showLogin(false,'');$('sbSec').hidden=false;$('sbInfo').textContent=`Angemeldet als ${sbUser.email}. Deine Daten werden in der Datenbank gespeichert, auf all deinen Geräten synchronisiert und sind nur für dein Konto sichtbar.`;$('standNote').hidden=true;sbErr('Lädt aus deiner Datenbank …');await sbLoad(true)}
+async function afterLogin(){showLogin(false,'');$('sbSec').hidden=false;$('sbInfo').textContent=`Angemeldet als ${sbUser.email}. Deine Daten werden in der Datenbank gespeichert, auf all deinen Geräten synchronisiert und sind nur für dein Konto sichtbar.`;$('standNote').hidden=true;sbErr('Lädt aus deiner Datenbank …');await sbLoad(true);mkStart()}
 if(useSB){sbStart();
   $('lForm').onsubmit=async e=>{e.preventDefault();if(!sb)return;$('lMsg').textContent='Anmeldung läuft …';const{error}=await sb.auth.signInWithPassword({email:$('lMail').value.trim(),password:$('lPass').value});
     if(error)$('lMsg').textContent=/confirm/i.test(error.message)?'Bitte bestätige zuerst den Link in deiner E-Mail.':'E-Mail oder Passwort ist falsch.';else $('lPass').value=''};
@@ -836,7 +892,7 @@ function setupCell(t){const v=allVals(t);if(!v.length)return'<span class="mute">
 function renderTrades(){
   const q=$('q').value.trim().toLowerCase(),qa=$('qAcc').value||'all';
   const rows=S.trades.filter(t=>(qa==='all'||t.acc===qa)&&(!q||[t.sym,t.note,...allVals(t)].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.t<b.t?1:-1);
-  $('tBody').innerHTML=rows.length?rows.map(t=>`<tr class="clk" data-open="${esc(t.id)}"><td style="white-space:nowrap">${esc(dShow(t.t))}</td><td>${esc(accName(t.acc))}</td><td style="white-space:nowrap"><b style="font-weight:600">${esc(t.sym)}</b>${t.qty?` <span class="mute">×${esc(t.qty)}</span>`:''}${imgOk(t.img)?imgIco:''}</td><td><span class="side-tag ${t.dir==='short'?'s':'l'}" style="margin:0">${t.dir==='short'?'Short':'Long'}</span></td><td class="n ${isBE(t)?'':t.pnl>=0?'up':'dn'}" style="font-weight:600">${isBE(t)?beTag+' ':''}${esc(fmt(+t.pnl,true))}</td><td class="n">${rOf(t)==null?'<span class="mute">–</span>':esc(fR(rOf(t)))}</td><td style="max-width:280px">${setupCell(t)}</td><td class="n">${t.ment?esc(t.ment)+'/10':'<span class="mute">–</span>'}</td><td>${rulesTxt(t.rules)}</td><td class="n">${demo?'':`<span class="acts"><button class="btn del" data-edit="${esc(t.id)}">Bearbeiten</button><button class="btn del" data-del="${esc(t.id)}">Löschen</button></span>`}</td></tr>`).join('')
+  $('tBody').innerHTML=rows.length?rows.map(t=>`<tr class="clk" data-open="${esc(t.id)}"><td style="white-space:nowrap">${esc(dShow(t.t))}</td><td>${esc(accName(t.acc))}</td><td style="white-space:nowrap"><b style="font-weight:600">${esc(t.sym)}</b>${t.qty?` <span class="mute">×${esc(t.qty)}</span>`:''}${imgOk(t.img)?imgIco:''}${t.lib?dbIco:''}</td><td><span class="side-tag ${t.dir==='short'?'s':'l'}" style="margin:0">${t.dir==='short'?'Short':'Long'}</span></td><td class="n ${isBE(t)?'':t.pnl>=0?'up':'dn'}" style="font-weight:600">${isBE(t)?beTag+' ':''}${esc(fmt(+t.pnl,true))}</td><td class="n">${rOf(t)==null?'<span class="mute">–</span>':esc(fR(rOf(t)))}</td><td style="max-width:280px">${setupCell(t)}</td><td class="n">${t.ment?esc(t.ment)+'/10':'<span class="mute">–</span>'}</td><td>${rulesTxt(t.rules)}</td><td class="n">${demo?'':`<span class="acts"><button class="btn del" data-edit="${esc(t.id)}">Bearbeiten</button><button class="btn del" data-del="${esc(t.id)}">Löschen</button></span>`}</td></tr>`).join('')
     :`<tr><td colspan="10"><div class="nodata">${S.trades.length?'Keine Trades passen zur Suche.':'Noch keine Trades eingetragen.'}</div></td></tr>`;
   if(!editId)$('tMsg').textContent=S.accounts.length&&!demo?$('tMsg').textContent.startsWith('Lege')?'':$('tMsg').textContent:'Lege zuerst unter „Konten“ ein Konto an.';
 }
@@ -947,14 +1003,14 @@ async function storeImg(){if(!imgBlob)return null;
   if(sb&&sbUser){try{return await sbUpload(await shrink(imgBlob,2000,.85))}catch(e){$('tMsg').textContent='Bild-Upload fehlgeschlagen, das Bild wird lokal gespeichert.'}}
   if(assets){try{const b=await shrink(imgBlob,2000,.88);const a=await assets.upload(b);return a.url||('/_blob/'+a.id)}catch(e){}}
   try{return await toData(onClaude?await shrink(imgBlob,1100,.72):await shrink(imgBlob,1600,.8))}catch(e){return null}}
-function resetForm(){editId=null;$('tForm').classList.remove('editing');$('ebar').hidden=true;$('eAllW').hidden=true;$('tSave').textContent='Trade speichern';$('tAcc').disabled=false;
+function resetForm(){editId=null;$('tLib').checked=false;$('tForm').classList.remove('editing');$('ebar').hidden=true;$('eAllW').hidden=true;$('tSave').textContent='Trade speichern';$('tAcc').disabled=false;
   ['tPnl','tRisk','tNote','tEntry','tStop','tExit'].forEach(i=>$(i).value='');$('tQty').value=1;$('calcH').textContent='';$('tBe').checked=false;ment=null;paintMent();setRule(null);for(const k in sel)delete sel[k];clearImg();fillFormOpts();render()}
 function startEdit(id){const t=S.trades.find(x=>x.id===id);if(!t||demo)return;closeTrade();editId=id;render();
   const sib=t.grp?S.trades.filter(x=>x.grp===t.grp):[t];
   $('tT').value=t.t;$('tAcc').value=t.acc;
   if(P.inst.some(i=>i.sym===t.sym)){$('tSym').value=t.sym;$('tSymX').hidden=true;$('tSymX').required=false}else{$('tSym').value='__x';$('tSymX').hidden=false;$('tSymX').value=t.sym;$('tSymX').required=true}
   setDir(t.dir==='short'?'short':'long');$('tQty').value=t.qty||1;$('tEntry').value=t.entry??'';$('tStop').value=t.stop??'';$('tExit').value=t.exit??'';
-  $('tPnl').value=t.pnl;$('tRisk').value=+t.risk>0?t.risk:'';$('tBe').checked=t.be===true;ment=t.ment||null;paintMent();setRule(t.rules===true||t.rules===false?t.rules:null);$('tNote').value=t.note||'';
+  $('tPnl').value=t.pnl;$('tRisk').value=+t.risk>0?t.risk:'';$('tBe').checked=t.be===true;$('tLib').checked=t.lib===true;ment=t.ment||null;paintMent();setRule(t.rules===true||t.rules===false?t.rules:null);$('tNote').value=t.note||'';
   for(const k in sel)delete sel[k];P.cats.forEach(c=>{sel[c.id]=vals(t,c)});fillFormOpts();
   clearImg();if(imgOk(t.img)){keepImg=t.img;setSrc($('dropI'),t.img);$('dropI').hidden=false;$('dropT').hidden=true;$('imgX').hidden=false}
   $('eTxt').textContent=`Du bearbeitest ${t.sym} vom ${dShow(t.t)}. Ändere, was du willst, und speichere.`;$('ebar').hidden=false;$('tForm').classList.add('editing');$('tSave').textContent='Änderungen speichern';
@@ -966,7 +1022,7 @@ $('tForm').onsubmit=async e=>{e.preventDefault();if(busy)return;if(demo||!S.acco
   busy=true;$('tMsg').textContent=imgBlob?'Bild wird hochgeladen …':'';
   const img=imgBlob?await storeImg():keepImg,q=num($('tQty').value),i=instOf(sym),e_=num($('tEntry').value),x_=num($('tExit').value);
   const base={t:$('tT').value||loc(new Date()),sym,dir:$('tDir').querySelector('.on').dataset.d,qty:q&&q>0?q:null,entry:e_,stop:num($('tStop').value),exit:x_,fees:i&&q&&e_!=null&&x_!=null?Math.round(i.fee*q*100)/100:null,
-    pnl:Math.round(pnl*100)/100,risk:num($('tRisk').value)>0?Math.round(num($('tRisk').value)*100)/100:null,be:$('tBe').checked,ment,rules:rule,setup:Object.fromEntries(P.cats.map(c=>[c.id,c.multi?[...(sel[c.id]||[])]:((sel[c.id]||[])[0]||null)])),note:$('tNote').value.trim(),img};
+    pnl:Math.round(pnl*100)/100,risk:num($('tRisk').value)>0?Math.round(num($('tRisk').value)*100)/100:null,be:$('tBe').checked,lib:$('tLib').checked,ment,rules:rule,setup:Object.fromEntries(P.cats.map(c=>[c.id,c.multi?[...(sel[c.id]||[])]:((sel[c.id]||[])[0]||null)])),note:$('tNote').value.trim(),img};
   if(editId){const t=S.trades.find(x=>x.id===editId);busy=false;if(!t){resetForm();return}
     const all=t.grp&&$('eAll').checked,tg=all?S.trades.filter(x=>x.grp===t.grp):[t];
     tg.forEach(x=>{const keep=x.setup&&typeof x.setup==='object'?x.setup:{};P.cats.forEach(c=>{if(!(c.id in keep)&&c.id in x)keep[c.id]=x[c.id]});Object.assign(x,base,{setup:{...keep,...base.setup}});['targets','htf','manip','trig'].forEach(k=>delete x[k]);if(!all&&$('tAcc').value&&$('tAcc').value!=='__all')x.acc=$('tAcc').value;put('t_'+x.id,{...x,kind:'t'})});
@@ -982,7 +1038,7 @@ function openTrade(id){const t=S.trades.find(x=>x.id===id);if(!t)return;const si
    `<div class="kv"><div><span>Ergebnis</span><b class="${isBE(t)?'':t.pnl>=0?'up':'dn'}">${esc(fmt(+t.pnl,true))}${isBE(t)?' '+beTag:''}</b></div><div><span>R</span><b>${rOf(t)==null?'–':esc(fR(rOf(t)))}</b></div><div><span>Risiko</span><b>${+t.risk>0?esc(fmt(+t.risk)):'–'}</b></div><div><span>Kontrakte</span><b>${f(t.qty)}</b></div><div><span>Einstieg</span><b>${f(t.entry)}</b></div><div><span>Stop-Loss</span><b>${f(t.stop)}</b></div><div><span>Ausstieg</span><b>${f(t.exit)}</b></div><div><span>Mental</span><b>${t.ment?esc(t.ment)+' von 10':'–'}</b></div><div><span>Regeln eingehalten</span><b>${rulesTxt(t.rules)}</b></div><div><span>${sib.length>1?'Konten (Copy Trade)':'Konto'}</span><b style="white-space:normal">${sib.map(x=>esc(accName(x.acc))).join(', ')}</b></div></div>`+
    (P.cats.length?`<div class="kv">${P.cats.map(c=>`<div style="grid-column:1/-1"><span>${esc(c.name)}</span><b style="white-space:normal">${vals(t,c).map(x=>`<span class="tg">${esc(x)}</span>`).join('')||'–'}</b></div>`).join('')}</div>`:'')+
    (t.note?`<p class="dnote">${esc(t.note)}</p>`:'<p class="mute" style="margin:0">Keine Notiz zu diesem Trade.</p>')+
-   (demo?'':`<div class="acts" style="flex-wrap:wrap"><button class="btn" data-edit="${esc(t.id)}">Bearbeiten</button><button class="btn del" data-del="${esc(t.id)}">Diesen Trade löschen</button>${sib.length>1?`<button class="btn del" data-delg="${esc(t.grp)}">Auf allen ${sib.length} Konten löschen</button>`:''}</div>`);
+   (demo?'':`<div class="acts" style="flex-wrap:wrap"><button class="btn" data-edit="${esc(t.id)}">Bearbeiten</button><button class="btn ghost" data-lib="${esc(t.id)}">${t.lib?'Aus Setup-Datenbank entfernen':'Zur Setup-Datenbank hinzufügen'}</button><button class="btn del" data-del="${esc(t.id)}">Diesen Trade löschen</button>${sib.length>1?`<button class="btn del" data-delg="${esc(t.grp)}">Auf allen ${sib.length} Konten löschen</button>`:''}</div>`);
   $('dBody').querySelectorAll('img[data-src]').forEach(el=>setSrc(el,el.dataset.src));
   $('ovl').classList.add('show');$('dClose').focus()}
 function closeTrade(){$('ovl').classList.remove('show')}
@@ -1035,11 +1091,75 @@ $('impGo').onclick=()=>armDel($('impGo'),async()=>{const d=impData;if(!d)return;
 /* ---------- Gesamt-Render ---------- */
 function render(){$('demo').classList.toggle('show',demo);renderSide();accOpts($('fAcc'),true);fAcc=$('fAcc').value||'all';accOpts($('qAcc'),true);accOpts($('aAcc'),true);accOpts($('pAcc'),false);
   accOpts($('tAcc'),false);if(S.accounts.length>1&&!demo&&!editId){$('tAcc').insertAdjacentHTML('beforeend',`<option value="__all">Alle Konten (Copy Trade, ${S.accounts.length}×)</option>`);if(tAllSel)$('tAcc').value='__all'}
-  renderDash();renderTrades();renderAccs();renderAnalysis();renderJournal()}
-const VIEWS=['dashboard','trades','auswertung','tagebuch','konten','einstellungen'];
+  renderDash();renderTrades();renderAccs();renderAnalysis();renderJournal();renderDB()}
+/* ---------- Markt (Signale aus TradingView) ---------- */
+const mk={rows:[],filt:'sig',ch:null,live:false};
+const fN=v=>v==null||v===''||isNaN(+v)?'–':(+v).toLocaleString('de-DE',{maximumFractionDigits:2});
+const KN={trigger:'Trigger',zone:'Zone',sweep:'Sweep',state:'Marktlage'};
+function mkTime(r){const t=new Date(r.payload&&r.payload.t?+r.payload.t:r.created_at);return t}
+function ago(d){const m=Math.round((Date.now()-d)/60000);return m<1?'gerade eben':m<60?`vor ${m} Min.`:m<1440?`vor ${Math.round(m/60)} Std.`:`vor ${Math.round(m/1440)} Tagen`}
+async function mkStart(){if(!sb||!sbUser)return;const{data,error}=await sb.from('market_signals').select('id,created_at,kind,symbol,direction,price,payload').order('created_at',{ascending:false}).limit(300);
+  if(error){mk.err=/relation|does not exist|schema cache/i.test(error.message)?'table':'load'}else{mk.err=null;mk.rows=data||[]}renderMarkt();
+  if(mk.ch||mk.err==='table')return;
+  mk.ch=sb.channel('mk-signals').on('postgres_changes',{event:'INSERT',schema:'public',table:'market_signals'},p=>{const r=p.new;if(!r||mk.rows.some(x=>x.id===r.id))return;mk.rows.unshift(r);mk.rows.length=Math.min(mk.rows.length,500);renderMarkt();mkNotify(r)})
+    .subscribe(st=>{mk.live=st==='SUBSCRIBED';renderMarkt()})}
+function mkNotify(r){if(r.kind==='state'||!('Notification' in window)||Notification.permission!=='granted')return;const p=r.payload||{};
+  try{new Notification(`${KN[r.kind]||r.kind}${r.direction?' '+r.direction.toUpperCase():''}: ${r.symbol||''}`,{body:String(p.msg||''),tag:'sig'+r.id})}catch(e){}}
+function renderMarkt(){
+  const off=$('mkOff'),on=$('mkOn');
+  if(!useSB){off.hidden=false;on.hidden=true;off.textContent='Der Markt-Bereich funktioniert auf deiner eigenen Website yanicoder69.github.io, weil dort die Signale aus deiner Datenbank ankommen.';return}
+  if(mk.err==='table'){off.hidden=false;on.hidden=true;off.textContent='Die Tabelle für Signale fehlt noch. Führe das SQL-Skript market_signals.sql im Supabase SQL Editor aus und lade die Seite neu.';return}
+  off.hidden=true;on.hidden=false;
+  const lv=$('mkLive');lv.className='live'+(mk.live?' on':'');lv.lastChild.textContent=mk.live?'Live verbunden':'Nicht live verbunden';
+  const st=mk.rows[0],p=st?st.payload||{}:{};
+  $('mkSub').textContent=st?`Letzte Daten ${ago(mkTime(st))} (${mkTime(st).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr) von ${st.symbol||'TradingView'}.`:'Noch keine Daten. Richte den Indikator und den Alert in TradingView ein, dann erscheinen hier die Signale.';
+  const cell=(l,v,m,cls)=>`<div class="mkc"><div class="lab">${l}</div><div class="val ${cls||''}">${esc(v)}</div><div class="meta">${esc(m||'')}</div></div>`;
+  const bull=/bullish/.test(p.bias||''),setup=(leg,dir)=>leg?`50 % bei ${fN(leg.mid)}, Leg ${fN(leg.lo)} bis ${fN(leg.hi)}`:'Kein aktiver Sweep';
+  $('mkStrip').innerHTML=st?cell('Bias',p.bias||'–',`Vortag: ${p.pd||'–'}`,p.bias?(bull?'up':'dn'):'')+cell('Session',p.sess||'–',/Killzone/.test(p.sess||'')?'Killzone aktiv':'Keine Killzone aktiv')+
+    cell('VIX',p.vix==null?'–':`${fN(p.vix)} (${p.vixLvl||'–'})`,`VXN ${fN(p.vxn)}`,p.vixLvl==='hoch'?'dn':'')+cell('Positionsgröße',`Faktor ${fN(p.sizeF)}`,`${p.ctRef??'–'} Kontrakte bei 20 Punkten Stop`)+
+    cell('Long-Setup',p.legL?'Sweep aktiv':'Warten',setup(p.legL),p.legL?'up':'')+cell('Short-Setup',p.legS?'Sweep aktiv':'Warten',setup(p.legS),p.legS?'dn':''):'';
+  const rows=mk.rows.filter(r=>mk.filt==='all'?true:mk.filt==='trigger'?r.kind==='trigger':r.kind!=='state').slice(0,120);
+  const today=new Date().toDateString();
+  $('mkList').innerHTML=rows.length?rows.map(r=>{const q=r.payload||{},t=mkTime(r),dir=r.direction||'';
+    const det=[q.price!=null?'Preis '+fN(q.price):'',q.stop!=null?'Stop '+fN(q.stop):'',q.ct?q.ct+' Kontrakte':'',q.vix!=null?'VIX '+fN(q.vix):'',q.sess||''].filter(Boolean).join(', ');
+    return`<div class="sg"><time title="${esc(t.toLocaleString('de-DE'))}">${t.toDateString()===today?'':esc(t.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'}))+'<br>'}${esc(t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))}</time><div><span class="kb ${esc(r.kind)} ${esc(dir)}">${esc(KN[r.kind]||r.kind)}${dir?' '+esc(dir==='long'?'Long':'Short'):''}</span><b>${esc(q.msg||'')}</b><div class="d">${esc(det)}</div></div></div>`}).join('')
+    :'<div class="nodata">Noch keine Signale.</div>';
+  const tfN=v=>{v=String(v||'');if(v==='D'||v==='1D')return'Daily';if(v==='W'||v==='1W')return'Weekly';const n=+v;return n&&n%60===0?n/60+'h':n?n+'min':v},f0=p.fvg||{},f={...f0,h1:tfN(f0.h1),h2:tfN(f0.h2)},z=(a,lab)=>Array.isArray(a)?`${fN(a[0])} bis ${fN(a[1])}`:'keine offene';
+  const r2=(l,v)=>`<div class="lvr"><span>${esc(l)}</span><b>${esc(v)}</b></div>`;
+  $('mkSym').textContent=st?(st.symbol||''):'';
+  $('mkLv').innerHTML=st?`<div class="lvh">Vortag und Sessions</div>`+r2('Previous Day High',fN(p.pdh))+r2('Previous Day Low',fN(p.pdl))+r2('Asia High / Low',`${fN(p.asiaH)} / ${fN(p.asiaL)}`)+r2('London High / Low',`${fN(p.lonH)} / ${fN(p.lonL)}`)+
+    `<div class="lvh">Offene HTF Fair Value Gaps</div>`+r2(`${f.h1||'HTF 1'} bullisch`,z(f.b1))+r2(`${f.h1||'HTF 1'} bärisch`,z(f.s1))+r2(`${f.h2||'HTF 2'} bullisch`,z(f.b2))+r2(`${f.h2||'HTF 2'} bärisch`,z(f.s2))+
+    `<div class="lvh">Manipulationsleg</div>`+r2('Long: Sweep-Tief / 50 %',p.legL?`${fN(p.legL.lo)} / ${fN(p.legL.mid)}`:'–')+r2('Short: Sweep-Hoch / 50 %',p.legS?`${fN(p.legS.hi)} / ${fN(p.legS.mid)}`:'–'):'<div class="nodata">Noch keine Daten.</div>';
+  $('mkNot').hidden=!('Notification' in window)||Notification.permission==='granted';
+}
+$('mkF').onclick=e=>{const b=e.target.closest('button');if(!b)return;mk.filt=b.dataset.f;$('mkF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderMarkt()};
+$('mkNot').onclick=async()=>{try{const r=await Notification.requestPermission();$('mkNot').textContent=r==='granted'?'Benachrichtigungen aktiv':'Benachrichtigungen blockiert';renderMarkt()}catch(e){}};
+setInterval(()=>{if($('v-markt').classList.contains('on'))renderMarkt()},30000);
+
+/* ---------- Setup-Datenbank ---------- */
+const dbIco='<span class="ico" title="In der Setup-Datenbank" style="color:var(--acc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.6"/><path d="M5 6v12c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V6"/></svg></span>';
+const dbF={q:'',res:'all',sort:'new',sel:{}};
+function dbTrades(){const seen=new Set();return S.trades.filter(t=>{if(!t.lib)return false;if(t.grp){if(seen.has(t.grp))return false;seen.add(t.grp)}return true})}
+function renderDB(){const all=dbTrades(),q=dbF.q.trim().toLowerCase();
+  $('dbCats').innerHTML=P.cats.map(c=>{const used=[...new Set(all.flatMap(t=>vals(t,c)))];if(!used.length)return'';const sel=dbF.sel[c.id]||[];
+    return`<div class="dbcat"><span>${esc(c.name)}</span>${used.map(v=>`<button type="button" class="chipsel${sel.includes(v)?' on':''}" data-dbf="${esc(c.id)}" data-v="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join('')}</div>`}).join('');
+  let list=all.filter(t=>{if(dbF.res==='w'&&!(t.pnl>0&&!isBE(t)))return false;if(dbF.res==='l'&&!(t.pnl<0&&!isBE(t)))return false;if(dbF.res==='be'&&!isBE(t))return false;
+    for(const c of P.cats){const sel=dbF.sel[c.id];if(sel&&sel.length){const v=vals(t,c);if(!sel.every(x=>v.includes(x)))return false}}
+    return!q||[t.sym,t.note,...allVals(t)].join(' ').toLowerCase().includes(q)});
+  list.sort((a,b)=>dbF.sort==='old'?(a.t<b.t?-1:1):dbF.sort==='r'?((rOf(b)??-1e9)-(rOf(a)??-1e9)):(a.t<b.t?1:-1));
+  $('dbSub').textContent=all.length?`${list.length} von ${all.length} gespeicherten Trades.`:'Noch keine Trades gespeichert. Setz beim Erfassen oder Bearbeiten eines Trades das Häkchen „In Setup-Datenbank speichern“.';
+  $('dbGrid').innerHTML=list.length?list.map(t=>{const res=isBE(t)?'<span class="side-tag be" style="margin:0">BE</span>':`<span class="${t.pnl>=0?'up':'dn'}" style="font-weight:600;font-size:14px">${rOf(t)!=null?esc(fR(rOf(t))):esc(fmt(+t.pnl,true))}</span>`;
+    return`<button type="button" class="panel dbc" data-open="${esc(t.id)}"><div class="im">${imgOk(t.img)?`<img data-src="${esc(t.img)}" alt="Chart ${esc(t.sym)}" loading="lazy">`:'Kein Bild'}</div><div class="bd"><div class="hd"><b>${esc(t.sym)} <span class="side-tag ${t.dir==='short'?'s':'l'}">${t.dir==='short'?'Short':'Long'}</span></b>${res}</div><div class="meta" style="font-size:12px">${esc(dShow(t.t))}</div><div>${allVals(t).map(x=>`<span class="tg">${esc(x)}</span>`).join('')||'<span class="mute" style="font-size:13px">Kein Setup ausgewählt</span>'}</div>${t.note?`<div class="ds">${esc(t.note)}</div>`:''}</div></button>`}).join('')
+    :all.length?'<div class="panel nodata" style="grid-column:1/-1">Kein Trade passt zu den Filtern.</div>':'';
+  $('dbGrid').querySelectorAll('img[data-src]').forEach(el=>setSrc(el,el.dataset.src))}
+$('dbQ').oninput=e=>{dbF.q=e.target.value;renderDB()};
+$('dbSort').onchange=e=>{dbF.sort=e.target.value;renderDB()};
+$('dbRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;dbF.res=b.dataset.r;$('dbRes').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderDB()};
+
+const VIEWS=['dashboard','markt','datenbank','trades','auswertung','tagebuch','konten','einstellungen'];
 function route(){const v=(location.hash||'#dashboard').slice(1),ok=VIEWS.includes(v)?v:'dashboard';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
-  if(ok==='dashboard')requestAnimationFrame(()=>charts.forEach(c=>c[1]()));if(ok==='konten')renderAccs();if(ok==='auswertung')renderAnalysis();if(ok==='tagebuch')renderJournal();if(ok==='einstellungen')renderPrefs()}
+  if(ok==='dashboard')requestAnimationFrame(()=>charts.forEach(c=>c[1]()));if(ok==='konten')renderAccs();if(ok==='auswertung')renderAnalysis();if(ok==='tagebuch')renderJournal();if(ok==='einstellungen')renderPrefs();if(ok==='markt')renderMarkt();if(ok==='datenbank')renderDB()}
 
 /* ---------- Ereignisse ---------- */
 addEventListener('hashchange',route);
@@ -1099,12 +1219,14 @@ $('dClose').onclick=closeTrade;$('ovl').onclick=e=>{if(e.target===$('ovl'))close
 function armDel(b,go){if(b.classList.contains('arm')){go()}else{const o=b.textContent;b.classList.add('arm');b.textContent='Wirklich? Nochmal klicken';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent=o}},3500)}}
 document.addEventListener('click',e=>{const T=e.target;
   const mo=T.closest('[data-more]');if(mo){const id=mo.dataset.more;expT.has(id)?expT.delete(id):expT.add(id);mo.closest('td').innerHTML=setupCell(S.trades.find(x=>x.id===id)||{});return}
+  const dbf=T.closest('[data-dbf]');if(dbf){const k=dbf.dataset.dbf,v=dbf.dataset.v,s0=dbF.sel[k]||[];dbF.sel[k]=s0.includes(v)?s0.filter(x=>x!==v):[...s0,v];renderDB();return}
+  const lb=T.closest('[data-lib]');if(lb){const t=S.trades.find(x=>x.id===lb.dataset.lib);if(!t)return;const on=!t.lib,tg=t.grp?S.trades.filter(x=>x.grp===t.grp):[t];tg.forEach(x=>{x.lib=on;put('t_'+x.id,{...x,kind:'t'})});saveLocal();render();openTrade(t.id);return}
   const ed=T.closest('[data-edit]');if(ed){startEdit(ed.dataset.edit);return}
   const ae=T.closest('[data-aedit]');if(ae){startAccEdit(ae.dataset.aedit);return}
   const day=T.closest('[data-day]');if(day){$('jDate').value=day.dataset.day;location.hash='tagebuch';renderJournal();return}
   const jd=T.closest('[data-jday]');if(jd){$('jDate').value=jd.dataset.jday;renderJournal();$('jForm').scrollIntoView({behavior:'smooth',block:'start'});return}
   const dm=T.closest('[data-dim]');if(dm){aDim=dm.dataset.dim;aSort=null;if(dm.tagName==='A')return renderAnalysis();renderAnalysis();return}
-  const op=T.closest('[data-open]');if(op&&!T.closest('button')){openTrade(op.dataset.open);return}
+  const op=T.closest('[data-open]'),obt=T.closest('button');if(op&&(!obt||obt===op)){openTrade(op.dataset.open);return}
   const th=T.closest('[data-th]');if(th){P.pal=th.dataset.th;applyPrefs(true);return}
   const sb=T.closest('.sw');if(sb){P[sb.dataset.k]=sb.dataset.c||null;applyPrefs(true);return}
   const dr=T.closest('#defR button');if(dr){P.range=dr.dataset.r;applyPrefs(true);$('rng').querySelector(`[data-r="${dr.dataset.r}"]`).click();$('pfMsg').textContent='Zeitraum gespeichert.';return}
