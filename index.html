@@ -78,6 +78,7 @@ body.life .nav a.tm,body:not(.life) .nav a.lm,body.life .sacc,body.life .demo.sh
     <a href="#auswertung" data-v="auswertung" class="tm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 13l2-3 2 2 2-3"/></svg>Auswertung</a>
     <a href="#tagebuch" data-v="tagebuch" class="tm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>Tagebuch</a>
     <a href="#konten" data-v="konten" class="tm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M16 15h2"/></svg>Konten</a>
+    <a href="#leben-uebersicht" data-v="leben-uebersicht" class="lm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Übersicht</a>
     <a href="#leben" data-v="leben" class="lm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</a>
     <a href="#leben-archiv" data-v="leben-archiv" class="lm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11M9 8h6"/></svg>Einträge</a>
     <a href="#leben-sticker" data-v="leben-sticker" class="lm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 12h10"/></svg>Bumper Sticker</a>
@@ -547,6 +548,24 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
 .lights button.on[data-l=y]{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--bg))}
 .lights button.on[data-l=r]{border-color:var(--dn);background:color-mix(in srgb,var(--dn) 12%,var(--bg))}
 .lside a:not(.btn),#v-leben-archiv a,#v-leben-sticker a,#v-leben-rueck a,.lform .fll a{color:var(--acc)}
+.ldstrip{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-bottom:16px}
+.ldstrip .kpi{grid-template-columns:minmax(0,1fr) 72px}.ldstrip .val small{font-size:14px;color:var(--mute);font-weight:500;letter-spacing:0}
+.ldstrip #ldSp{position:static;width:72px;height:40px}
+.ldgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.ldtab th:not(:first-child),.ldtab td:not(:first-child){text-align:right;white-space:nowrap}
+.ldempty{padding:40px clamp(20px,4vw,48px);display:grid;gap:12px;max-width:720px}.ldempty h2{margin:0;font-size:22px;letter-spacing:-.02em}.ldempty p{margin:0;color:var(--ink2);max-width:60ch}
+.gp{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:10px}.gp:last-child{border-bottom:0}
+.gpt{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.gpt b{font-weight:600}.gpt .d{font-size:13px;color:var(--mute);margin-top:2px}
+.gpn{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.gbar{position:relative;height:8px;border-radius:4px;background:var(--s3)}.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc);min-width:2px}
+.gpace{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.gpf{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}
+.gup{display:flex;gap:6px;margin-left:auto}.gup input{width:150px;min-height:34px;font-size:14px}.gup .btn{min-height:34px;font-size:13px;padding:0 12px}
+.lbar{padding:12px 20px 18px;display:grid;gap:12px}.lbr{display:grid;grid-template-columns:160px minmax(0,1fr) 52px;gap:14px;align-items:center;font-size:14px}.lbr b{text-align:right;font-weight:600;white-space:nowrap}
+.goal .gbar{margin-top:8px;max-width:420px}
+.form .w1{grid-column:span 1}
+@media(max-width:1050px){.ldstrip{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ldgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.ldstrip{grid-template-columns:minmax(0,1fr)!important}.ldtab td,.ldtab th{padding:10px 8px;font-size:13px}.ldtab td:first-child,.ldtab th:first-child{padding-left:14px}.ldtab th:nth-child(3),.ldtab td:nth-child(3){display:none}.lbr{grid-template-columns:100px minmax(0,1fr) 52px}.gup{margin-left:0;width:100%}.gup input{flex:1;width:auto}.form .w1{grid-column:span 3}}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 .dot.g{background:var(--up)}.dot.y{background:var(--warn)}.dot.r{background:var(--dn)}.dot.n{background:var(--line2)}
 .lbl-g{border-left:3px solid var(--up);padding-left:10px}.lbl-y{border-left:3px solid var(--warn);padding-left:10px}.lbl-r{border-left:3px solid var(--dn);padding-left:10px}
@@ -586,6 +605,11 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
 @media(max-width:800px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lights{grid-template-columns:minmax(0,1fr)}.lerow{grid-template-columns:80px minmax(0,1fr);padding-inline:14px}}
 </style>
 
+<section class="view wrap" id="v-leben-uebersicht">
+  <div class="top"><div><h1>Übersicht</h1><p class="sub">Wie nah du deinen Zielen bist und ob dein Leben besser wird, im Vergleich zum Zeitraum davor.</p></div>
+    <div class="seg" id="ldR"><button data-r="7">7 Tage</button><button data-r="30">30 Tage</button><button data-r="90">90 Tage</button></div></div>
+  <div id="ldBox"></div>
+</section>
 <section class="view wrap" id="v-leben">
   <div class="top"><div><h1 id="lfTitle">Heute</h1><p class="sub">Schreib auf, was der Tag dir gezeigt hat. Was gut lief, was dich gebremst hat und was du daraus mitnimmst.</p></div>
     <div class="ldate"><button class="btn ghost" type="button" id="lfPrev" aria-label="Vorheriger Tag">‹</button><input type="date" id="lfDate" aria-label="Tag"><button class="btn ghost" type="button" id="lfNext" aria-label="Nächster Tag">›</button><button class="btn ghost" type="button" id="lfToday">Heute</button></div></div>
@@ -645,6 +669,12 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
     <label class="w2">Bereich<select id="lgCat"></select></label>
     <label class="w2">Bis wann<input type="date" id="lgDue"></label>
     <label class="w4">Nächster konkreter Schritt<input id="lgNext" maxlength="200" placeholder="Was tust du als Nächstes dafür?"></label>
+    <label class="w2">Fortschritt messen<select id="lgMode"><option value="pct">In Prozent schätzen</option><option value="num">Mit Zahlen</option></select></label>
+    <label class="w2 lgp">Aktueller Stand in %<input type="number" id="lgPct" min="0" max="100" step="1" placeholder="0"></label>
+    <label class="w1 lgn">Einheit<input id="lgUnit" maxlength="12" placeholder="$"></label>
+    <label class="w1 lgn">Start<input type="number" step="any" id="lgStart" placeholder="0"></label>
+    <label class="w1 lgn">Ziel<input type="number" step="any" id="lgTarget" placeholder="10000"></label>
+    <label class="w1 lgn">Aktuell<input type="number" step="any" id="lgCur" placeholder="2500"></label>
     <div class="w6 fact"><button class="btn" type="submit" id="lgSave">Ziel hinzufügen</button><span class="msg" id="lgMsg"></span></div>
   </form>
   <div class="panel" style="margin-top:16px"><div class="ph"><h2>Aktive Ziele</h2><span class="mute" style="font-size:13px" id="lgActN"></span></div><div class="list" id="lgAct"></div></div>
@@ -720,6 +750,75 @@ input[type=color]{width:46px;height:40px;padding:3px;cursor:pointer}
 </div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').tHead;c.dataset.l=h&&h.rows[0]&&h.rows[0].cells[i]?h.rows[0].cells[i].textContent:''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+/* ===== Feinschliff: schärfer, ruhiger, präziser ===== */
+:root{--r:10px;--rs:7px}
+:root,:root[data-pal]{--hair:color-mix(in srgb,var(--ink) 9%,transparent);--hair2:color-mix(in srgb,var(--ink) 15%,transparent)}
+body{font-size:14.5px;letter-spacing:-.003em;font-feature-settings:"ss01","cv11";text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+@media(min-width:861px){.app{grid-template-columns:228px minmax(0,1fr)}.side{padding:18px 12px;gap:18px}}
+/* Seitenleiste */
+.side{background:linear-gradient(180deg,var(--side),color-mix(in srgb,var(--side) 85%,#000))}
+.brand{font-size:15px;letter-spacing:-.01em;padding:2px 8px}
+.nav{gap:1px}
+.nav a{min-height:36px;padding:0 10px;border-radius:var(--rs);font-size:14px;gap:11px;position:relative;transition:background .12s,color .12s}
+.nav a svg{width:17px;height:17px;opacity:.6}
+.nav a.on{background:var(--s2);box-shadow:inset 0 0 0 1px var(--hair)}
+.nav a.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.mode{border-radius:9px;border-color:var(--hair);background:color-mix(in srgb,var(--bg) 70%,#000)}
+.mode button{min-height:30px;font-size:13px;border-radius:6px;transition:background .12s,color .12s}
+.mode button.on{box-shadow:inset 0 0 0 1px var(--hair2);background:var(--s3)}
+.sacc h4{font-size:11.5px;letter-spacing:.01em}
+.sacc a{font-size:12.5px;padding:6px 8px}
+/* Überschriften */
+.view{padding-top:30px}
+h1{font-size:clamp(25px,2.6vw,30px);font-weight:650;letter-spacing:-.032em;line-height:1.08}
+.sub{font-size:13.5px;margin-top:7px;max-width:72ch}
+.top{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--hair)}
+/* Flächen */
+.panel{border-radius:var(--r);border-color:var(--hair);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.35)}
+.strip{border-radius:var(--r);border-color:var(--hair);background:var(--hair);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.ph{padding:14px 18px;border-bottom-color:var(--hair)}
+.ph h2{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.kpi{padding:16px 18px;min-height:108px}
+.lab{font-size:12.5px;letter-spacing:.005em}
+.val{font-weight:650;letter-spacing:-.035em;font-size:clamp(21px,2vw,25px)}
+.meta{font-size:12.5px}
+.eqh .big{font-weight:650;letter-spacing:-.04em}
+.chip{border-radius:6px;font-size:12.5px;padding:3px 8px}
+/* Bedienelemente */
+.btn{min-height:38px;border-radius:var(--rs);padding:0 14px;font-size:14px;letter-spacing:-.005em;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(0,0,0,.4);transition:filter .12s,background .12s,border-color .12s}
+.btn.ghost{background:var(--s2);border-color:var(--hair2);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.btn.ghost:hover{background:var(--s3)}
+.btn.del{border-radius:6px;box-shadow:none;border-color:var(--hair2);min-height:32px}
+.seg{border-radius:8px;border-color:var(--hair);padding:2px;background:color-mix(in srgb,var(--bg) 70%,#000)}
+.seg button{min-height:30px;border-radius:6px;font-size:12.5px;padding:0 11px}
+.seg button.on{background:var(--s3);box-shadow:inset 0 0 0 1px var(--hair2)}
+select,input{border-radius:var(--rs);min-height:40px;border-color:var(--hair2);background-color:color-mix(in srgb,var(--bg) 55%,var(--s1));transition:border-color .12s,box-shadow .12s}
+textarea{border-radius:var(--rs);border-color:var(--hair2);background-color:color-mix(in srgb,var(--bg) 55%,var(--s1))}
+select:hover,input:hover,textarea:hover{border-color:color-mix(in srgb,var(--ink) 24%,transparent)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.form{gap:14px 16px;padding:20px}
+.form label{font-size:12.5px;gap:6px}
+.fh{font-size:13.5px;border-top-color:var(--hair);padding-top:18px}
+.chipsel,.opt{border-radius:7px;border-color:var(--hair2)}
+.chipsel{min-height:34px;font-size:13.5px}.opt>button{min-height:34px;font-size:13.5px}
+.scale button{border-radius:6px;min-height:38px;border-color:var(--hair2)}
+/* Tabellen */
+table{font-size:13.5px}
+th{background:transparent;font-size:12px;font-weight:500;letter-spacing:.01em;border-bottom-color:var(--hair);padding:10px 14px}
+td{border-bottom-color:var(--hair);padding:11px 14px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+/* Lebensjournal */
+.lights button{border-radius:8px;border-color:var(--hair2);transition:border-color .12s,background .12s}
+.lights button:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
+.mgrid{border-radius:var(--r);border-color:var(--hair);background:var(--hair)}
+.cbar{border-radius:3px;height:10px}
+.stk .panel{border-left:3px solid var(--acc)}
+.goal .ck{width:24px;height:24px}
+@media(max-width:860px){.nav a.on::before{display:none}.top{padding-bottom:14px}}
+</style>
 <script>
 {
 /* ---------- Grundlagen ---------- */
@@ -1385,14 +1484,15 @@ function renderGoals(){$('lgCat').innerHTML=LCAT.map(c=>`<option>${esc(c)}</opti
   const today=ymd(new Date()),act=S.goals.filter(g=>!g.done).sort((a,b)=>(a.due||'9')<(b.due||'9')?-1:1),done=S.goals.filter(g=>g.done).sort((a,b)=>(a.doneAt||'')<(b.doneAt||'')?1:-1);
   const due=g=>{if(!g.due)return'';const n=Math.round((new Date(g.due+'T12:00')-new Date(today+'T12:00'))/864e5);return n<0?`<span class="dn">${-n} ${n===-1?'Tag':'Tage'} überfällig</span>`:n===0?'heute fällig':`noch ${n} ${n===1?'Tag':'Tage'}`};
   const row=g=>`<div class="goal${g.done?' done':''}"><button class="ck${g.done?' on':''}" type="button" data-gck="${esc(g.id)}" aria-label="${g.done?'Als offen markieren':'Als erreicht markieren'}" aria-pressed="${!!g.done}">${g.done?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':''}</button>
-    <div><b>${esc(g.title)}</b><div class="d">${esc(g.cat||'')}${g.due?', '+(g.done?'geplant bis '+esc(dShort(g.due)):due(g)):''}${g.done&&g.doneAt?', erreicht am '+esc(dShort(g.doneAt)):''}</div>${g.next&&!g.done?`<div class="d" style="color:var(--ink2)">Nächster Schritt: ${esc(g.next)}</div>`:''}<div class="d">Aufgeschrieben am ${esc(dShort(g.created||today))}</div></div>
+    <div><b>${esc(g.title)}</b><div class="d">${esc(g.cat||'')}${g.due?', '+(g.done?'geplant bis '+esc(dShort(g.due)):due(g)):''}${g.done&&g.doneAt?', erreicht am '+esc(dShort(g.doneAt)):''}</div>${g.next&&!g.done?`<div class="d" style="color:var(--ink2)">Nächster Schritt: ${esc(g.next)}</div>`:''}<div class="d">Aufgeschrieben am ${esc(dShort(g.created||today))}. Stand: ${esc(gStand(g))}</div><div class="gbar"><i style="width:${gProg(g)}%"></i></div></div>
     <div style="display:flex;gap:4px"><button class="ib" type="button" data-gedit="${esc(g.id)}" aria-label="Ziel bearbeiten" title="Bearbeiten"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="btn ghost" type="button" data-gdel="${esc(g.id)}" style="min-height:34px;padding:0 10px;font-size:13px">Löschen</button></div></div>`;
   $('lgActN').textContent=act.length?act.length+(act.length===1?' Ziel':' Ziele'):'';$('lgDoneN').textContent=done.length?done.length+(done.length===1?' Ziel':' Ziele'):'';
   $('lgAct').innerHTML=act.length?act.map(row).join(''):'<div style="padding:24px 20px;color:var(--mute);font-size:14px">Noch keine aktiven Ziele.</div>';
   $('lgDone').innerHTML=done.length?done.map(row).join(''):'<div style="padding:24px 20px;color:var(--mute);font-size:14px">Erreichte Ziele erscheinen hier.</div>';
   if(lgEdit){const g=S.goals.find(x=>x.id===lgEdit);if(!g)lgReset()}}
-function lgReset(){lgEdit=null;$('lgForm').reset();$('lgBar').hidden=true;$('lgSave').textContent='Ziel hinzufügen'}
-function lgPut(g){put('g_'+g.id,{...g,kind:'g'});saveLocal();renderGoals();renderLifeSide()}
+function lgMode(){const n=$('lgMode').value==='num';document.querySelectorAll('#lgForm .lgn').forEach(x=>x.hidden=!n);document.querySelectorAll('#lgForm .lgp').forEach(x=>x.hidden=n)}
+function lgReset(){lgEdit=null;$('lgForm').reset();lgMode();$('lgBar').hidden=true;$('lgSave').textContent='Ziel hinzufügen'}
+function lgPut(g){gHist(g);put('g_'+g.id,{...g,kind:'g'});saveLocal();renderGoals();renderLifeSide();if(location.hash==='#leben-uebersicht')renderLifeDash()}
 
 /* Muster */
 function lmChart(el,days,series,opt){const W=el.clientWidth||600,H=el.clientHeight||240,pl=34,pr=12,pt=12,pb=26,iw=W-pl-pr,ih=H-pt-pb;
@@ -1408,7 +1508,7 @@ function lmChart(el,days,series,opt){const W=el.clientWidth||600,H=el.clientHeig
   el.innerHTML=s;el.style.position='relative';const hit=el.querySelector('.lmhit'),ln=el.querySelector('.lmx'),tip=el.querySelector('.tip');
   hit.addEventListener('pointermove',ev=>{const r=el.getBoundingClientRect(),px=ev.clientX-r.left;const i=Math.max(0,Math.min(days.length-1,Math.round(days.length<2?0:(px-pl)/iw*(days.length-1))));const d=days[i];
     ln.setAttribute('x1',x(i));ln.setAttribute('x2',x(i));ln.setAttribute('opacity','1');
-    tip.innerHTML=`<b>${esc(dShort(d.d))}</b>`+series.map(se=>`<div><i style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${se.c};margin-right:6px;vertical-align:middle"></i>${esc(se.n)}: ${d[se.k]==null?'–':(opt.bars?f1(d[se.k])+' h':d[se.k])}</div>`).join('');
+    tip.innerHTML=`<b>${esc(dShort(d.d))}</b>`+series.map(se=>`<div><i style="display:inline-block;width:10px;height:3px;border-radius:2px;background:${se.c};margin-right:6px;vertical-align:middle"></i>${esc(se.n)}: ${d[se.k]==null?'–':(opt.bars?f1(d[se.k])+' h':Math.round(d[se.k]))}</div>`).join('');
     tip.style.display='block';const tw=tip.offsetWidth;tip.style.left=Math.min(W-tw-4,Math.max(4,x(i)+12))+'px';tip.style.top=pt+'px'});
   hit.addEventListener('pointerleave',()=>{ln.setAttribute('opacity','0');tip.style.display='none'})}
 function renderLifeStats(){const box=$('lmBox');$('lmR').querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(lmR)===b.dataset.r));
@@ -1473,11 +1573,60 @@ function renderLifeStats(){const box=$('lmBox');$('lmR').querySelectorAll('butto
     const mxs=Math.max(10,...pts.map(p=>p.sleep||0));lmChart($('lmSleep'),pts,[{k:'sleep',n:'Schlaf',c:'var(--acc)'}],{min:0,max:Math.ceil(mxs/2)*2,ticks:[0,4,8,Math.ceil(mxs/2)*2].filter((v,i,a)=>a.indexOf(v)===i),bars:true,label:'Schlaf pro Nacht'})};
   requestAnimationFrame(draw)}
 
+/* Fortschritt & Übersicht */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function gProg(g){if(g.done)return 100;if(g.mode==='num'){const s=+g.startV||0,t=+g.targetV,c=+g.curV;if(!isFinite(t)||!isFinite(c))return 0;if(t===s)return c>=t?100:0;return clamp((c-s)/(t-s)*100,0,100)}return clamp(+g.pct||0,0,100)}
+function gHist(g){const p=Math.round(gProg(g)),d=ymd(new Date());g.hist=(Array.isArray(g.hist)?g.hist:[]).filter(h=>h.d!==d);g.hist.push({d,p});g.hist.sort((a,b)=>a.d<b.d?-1:1);if(g.hist.length>400)g.hist=g.hist.slice(-400)}
+function gAt(g,d){if((g.created||'0')>d)return null;let v=0;(g.hist||[]).forEach(h=>{if(h.d<=d)v=h.p});if(g.done&&g.doneAt&&g.doneAt<=d)v=100;return v}
+function gPace(g){if(!g.due||g.done||(g.created||'')===ymd(new Date()))return null;const c=new Date((g.created||ymd(new Date()))+'T12:00'),u=new Date(g.due+'T12:00'),n=new Date();if(u<=c)return null;return clamp((n-c)/(u-c)*100,0,100)}
+const gUnit=g=>g.mode==='num'?(g.unit?' '+g.unit:''):' %';
+const gNum=v=>(+v).toLocaleString('de-DE',{maximumFractionDigits:2});
+function gStand(g){return g.mode==='num'?`${gNum(g.curV||0)}${gUnit(g)} von ${gNum(g.targetV||0)}${gUnit(g)}`:`${Math.round(gProg(g))} %`}
+function lScore(e){if(!e)return null;const c=[];if(e.mood)c.push((e.mood-1)/9*100);if(e.en)c.push((e.en-1)/9*100);const s=parseFloat(e.sleep);if(isFinite(s))c.push(s>=7&&s<=9?100:s<7?clamp((s-4)/3*100,0,100):clamp((12-s)/3*100,0,100));
+  if(P.habits.length&&(e.hab||[]).length)c.push(Math.min(1,(e.hab||[]).filter(h=>P.habits.includes(h)).length/P.habits.length)*100);if(e.light)c.push({g:100,y:50,r:0}[e.light]);return c.length?avg(c):null}
+let ldR=30;
+function lPer(from,to){const E=lDays().filter(e=>e.d>=from&&e.d<=to),days=Math.round((new Date(to+'T12:00')-new Date(from+'T12:00'))/864e5)+1,rated=E.filter(e=>e.light),H=P.habits.length;
+  return{n:E.length,days,score:avg(E.map(lScore).filter(v=>v!=null)),mood:avg(E.map(e=>e.mood).filter(Boolean)),en:avg(E.map(e=>e.en).filter(Boolean)),sleep:avg(E.map(e=>parseFloat(e.sleep)).filter(isFinite)),
+    hab:H&&E.length?avg(E.map(e=>Math.min(1,(e.hab||[]).filter(h=>P.habits.includes(h)).length/H)*100)):null,green:rated.length?rated.filter(e=>e.light==='g').length/rated.length*100:null,write:E.length/days*100}}
+function chg(a,b,rel){if(a==null||b==null)return null;return rel?(b?((a-b)/Math.abs(b))*100:null):a-b}
+function chgHTML(v,unit,inv){if(v==null||!isFinite(v))return'<span class="mute">kein Vergleich</span>';const good=inv?v<0:v>0,r=Math.abs(v)<.05;return`<span class="${r?'mute':good?'up':'dn'}">${r?'±':v>0?'▲ +':'▼ '}${f1(Math.abs(v)).replace(/,0$/,'')}${unit}</span>`}
+function renderLifeDash(){const box=$('ldBox');if(!box)return;$('ldR').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.r===ldR));
+  const today=ymd(new Date()),from=addD(today,-(ldR-1)),pTo=addD(from,-1),pFrom=addD(pTo,-(ldR-1)),C=lPer(from,today),V=lPer(pFrom,pTo);
+  const act=S.goals.filter(g=>!g.done),done=S.goals.filter(g=>g.done),gp=act.length?avg(act.map(gProg)):null,oldG=act.filter(g=>gAt(g,pTo)!=null),gpPrev=oldG.length?avg(oldG.map(g=>gAt(g,pTo))):null,gpNow=oldG.length?avg(oldG.map(gProg)):null,doneP=done.filter(g=>g.doneAt&&g.doneAt>=from).length;
+  const all=lDays();
+  if(!all.length&&!S.goals.length){box.innerHTML=`<div class="panel ldempty"><h2>Hier siehst du, wie du vorankommst</h2><p>Schreib ein paar Tage im Lebensjournal und lege deine Ziele mit einem messbaren Stand an. Dann zeigt dir diese Seite in Prozent, wie nah du deinen Zielen bist und ob dein Leben besser wird.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#leben">Heute eintragen</a><a class="btn ghost" href="#leben-ziele">Ziel anlegen</a></div></div>`;return}
+  const k=(lab,val,sub,ch,fig)=>`<div class="kpi"><div><div class="lab">${lab}</div><div class="val">${val}</div><div class="meta">${ch}</div><div class="meta" style="margin-top:2px">${sub}</div></div><div class="fig">${fig||''}</div></div>`;
+  const ring=p=>{const r=26,c=2*Math.PI*r,v=p==null?0:clamp(p,0,100);return`<svg viewBox="0 0 64 64" style="position:static;width:64px;height:64px;justify-self:end;display:block;margin-left:auto"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--s3)" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 32 32)"/></svg>`};
+  const lab=`letzten ${ldR} Tagen`,labG=`letzten ${ldR} Tage`,vs=`gegenüber den ${ldR} Tagen davor`;
+  box.innerHTML=`<div class="strip ldstrip">
+    ${k('Lebens-Score',C.score==null?'–':Math.round(C.score)+'<small> / 100</small>',`Ø der ${labG}`,chgHTML(chg(C.score,V.score,true),' %'),'<svg id="ldSp"></svg>')}
+    ${k('Ziele erreicht zu',gp==null?'–':Math.round(gp)+' %',act.length?`Ø aus ${act.length} aktiven ${act.length===1?'Ziel':'Zielen'}`:'Keine aktiven Ziele',(gpPrev==null?'<span class="mute">neu angelegt</span>':chgHTML(gpNow-gpPrev,' Punkte'))+(doneP?`, ${doneP} erreicht`:''),ring(gp))}
+    ${k('Grüne Tage',C.green==null?'–':Math.round(C.green)+' %',`der bewerteten Tage`,chgHTML(chg(C.green,V.green),' Punkte'),ring(C.green))}
+    ${k('Gewohnheiten erfüllt',C.hab==null?'–':Math.round(C.hab)+' %',`Ø pro Tag, ${C.n} ${C.n===1?'Eintrag':'Einträge'}`,chgHTML(chg(C.hab,V.hab),' Punkte'),ring(C.hab))}</div>
+  <div class="ldgrid">
+    <div class="panel"><div class="ph"><h2>Lebens-Score im Verlauf</h2><span class="mute" style="font-size:13px">Schnitt der letzten 7 Tage, 0 bis 100</span></div><div class="lfig" id="ldChart" style="height:260px"></div></div>
+    <div class="panel"><div class="ph"><h2>Was sich verbessert</h2><span class="mute" style="font-size:13px">${esc(vs)}</span></div>
+      <table class="ctab ldtab"><thead><tr><th>Bereich</th><th>Jetzt</th><th>Davor</th><th>Veränderung</th></tr></thead><tbody>
+      ${[['Stimmung',C.mood,V.mood,v=>f1(v)],['Energie',C.en,V.en,v=>f1(v)],['Schlaf',C.sleep,V.sleep,v=>f1(v)+' h'],['Gewohnheiten',C.hab,V.hab,v=>Math.round(v)+' %'],['Grüne Tage',C.green,V.green,v=>Math.round(v)+' %'],['Schreibtage',C.write,V.write,v=>Math.round(v)+' %']]
+        .map(([n,a,b,f])=>`<tr><td>${n}</td><td>${a==null?'–':f(a)}</td><td class="mute">${b==null?'–':f(b)}</td><td>${chgHTML(chg(a,b,true),' %')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="panel" style="margin-top:16px"><div class="ph"><h2>Fortschritt deiner Ziele</h2><a class="btn ghost" href="#leben-ziele" style="min-height:34px;font-size:13px">Ziele verwalten</a></div>
+    ${act.length?act.sort((a,b)=>gProg(b)-gProg(a)).map(g=>{const p=gProg(g),pace=gPace(g),was=gAt(g,pTo),d=was==null?null:p-was;
+      return`<div class="gp"><div class="gpt"><div><b>${esc(g.title)}</b><div class="d">${esc(g.cat||'')}${g.due?', bis '+esc(dShort(g.due)):''}${g.next?`. Nächster Schritt: ${esc(g.next)}`:''}</div></div><div class="gpn">${Math.round(p)} %</div></div>
+        <div class="gbar"><i style="width:${p}%"></i>${pace!=null?`<span class="gpace" style="left:${pace}%" title="Soll heute: ${Math.round(pace)} %"></span>`:''}</div>
+        <div class="gpf"><span>${esc(gStand(g))}${d!=null&&Math.abs(d)>=.5?`, ${chgHTML(d,' Punkte')} in den ${lab}`:''}</span>${pace!=null?`<span class="${p>=pace-5?'up':'dn'}">${p>=pace-5?'Im Plan':'Hinter dem Plan'}, Soll heute ${Math.round(pace)} %</span>`:''}
+        <form class="gup" data-gup="${esc(g.id)}"><input type="number" step="any" inputmode="decimal" aria-label="Neuer Stand für ${esc(g.title)}" placeholder="${g.mode==='num'?'Neuer Stand'+esc(gUnit(g)):'Neuer Stand in %'}"><button class="btn ghost" type="submit">Aktualisieren</button></form></div></div>`}).join('')
+      :'<div style="padding:24px 20px;color:var(--mute);font-size:14px">Keine aktiven Ziele. <a href="#leben-ziele" style="color:var(--acc)">Lege ein Ziel mit messbarem Stand an.</a></div>'}</div>
+  ${(()=>{const cats=LCAT.map(c=>{const gs=S.goals.filter(g=>(g.cat||'')===c);return{c,n:gs.length,p:gs.length?avg(gs.map(gProg)):null}}).filter(x=>x.n);return cats.length?`<div class="panel" style="margin-top:16px"><div class="ph"><h2>Lebensbereiche</h2><span class="mute" style="font-size:13px">Ø Fortschritt aller Ziele je Bereich</span></div><div class="lbar">${cats.map(x=>`<div class="lbr"><span>${esc(x.c)}<span class="mute"> (${x.n})</span></span><div class="gbar"><i style="width:${x.p}%"></i></div><b>${Math.round(x.p)} %</b></div>`).join('')}</div></div>`:''})()}`;
+  const start=addD(today,-Math.max(89,ldR*2-1)),pts=[];for(let d=start;d<=today;d=addD(d,1)){const w=[];for(let i=0;i<7;i++){const s=lScore(S.life[addD(d,-i)]);if(s!=null)w.push(s)}pts.push({d,s:w.length?Math.round(avg(w)):null})}
+  const fp=pts.findIndex(p=>p.s!=null),P2=fp<0?[]:pts.slice(fp);
+  requestAnimationFrame(()=>{if($('ldChart'))lmChart($('ldChart'),P2,[{k:'s',n:'Lebens-Score',c:'var(--acc)'}],{min:0,max:100,ticks:[0,25,50,75,100],label:'Lebens-Score im Verlauf'});
+    const sp=$('ldSp');if(sp){const v=P2.slice(-ldR).map(p=>p.s).filter(x=>x!=null);if(v.length>1)spark(sp,v,v[v.length-1]>=v[0]?GU:GD)}})}
+
 /* Einstellungen: Gewohnheiten */
 function renderHabPrefs(){if(!$('habList'))return;$('habList').innerHTML=P.habits.length?P.habits.map((h,i)=>`<span class="opt"><span class="ov" style="display:inline-flex;align-items:center;min-height:38px">${esc(h)}</span><button type="button" class="ox" data-hdel="${i}" aria-label="${esc(h)} entfernen">×</button></span>`).join(''):'<span class="mute" style="font-size:13px">Keine Gewohnheiten angelegt.</span>'}
 
 function renderLife(v){if(v==='leben'){if(lfLoaded!==lfD||!lfDirty&&!(document.activeElement&&document.activeElement.closest('#lfForm')))lfFill();renderLifeSide()}
-  if(v==='leben-archiv')renderLifeArchive();if(v==='leben-sticker')renderStickers();if(v==='leben-rueck')renderRear();if(v==='leben-ziele')renderGoals();if(v==='leben-muster')renderLifeStats()}
+  if(v==='leben-archiv')renderLifeArchive();if(v==='leben-sticker')renderStickers();if(v==='leben-rueck')renderRear();if(v==='leben-ziele')renderGoals();if(v==='leben-muster')renderLifeStats();if(v==='leben-uebersicht')renderLifeDash()}
 
 function initLife(){
   const sc=(id,set)=>{$(id).innerHTML=Array.from({length:10},(_,i)=>`<button type="button" data-m="${i+1}" aria-label="${i+1} von 10">${i+1}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.m);lfPaint();lfQueue()}};
@@ -1493,10 +1642,13 @@ function initLife(){
   $('lbForm').onsubmit=e=>{e.preventDefault();const t=$('lbText').value.trim();if(!t)return;if(demo){leaveDemo();render()}const k={id:uid(),t:t.slice(0,160),d:ymd(new Date())};S.stickers.push(k);put('k_'+k.id,{...k,kind:'k'});saveLocal();$('lbText').value='';renderStickers()};
   $('lmR').onclick=e=>{const b=e.target.closest('button');if(!b)return;lmR=b.dataset.r==='all'?'all':+b.dataset.r;renderLifeStats()};
   $('lgForm').onsubmit=e=>{e.preventDefault();const title=$('lgTitle').value.trim();if(!title)return;if(demo){leaveDemo();render()}
-    const base={title:title.slice(0,160),cat:$('lgCat').value,due:$('lgDue').value||'',next:$('lgNext').value.trim().slice(0,200)};
+    const nv=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:null};const base={title:title.slice(0,160),cat:$('lgCat').value,due:$('lgDue').value||'',next:$('lgNext').value.trim().slice(0,200),mode:$('lgMode').value,pct:clamp(nv('lgPct')??0,0,100),unit:$('lgUnit').value.trim().slice(0,12),startV:nv('lgStart')??0,targetV:nv('lgTarget'),curV:nv('lgCur')??nv('lgStart')??0};
+    if(base.mode==='num'&&(base.targetV==null||base.targetV===base.startV)){$('lgMsg').textContent='Gib einen Zielwert an, der sich vom Startwert unterscheidet.';$('lgTarget').focus();return}
     let g;if(lgEdit&&(g=S.goals.find(x=>x.id===lgEdit)))Object.assign(g,base);else{g={id:uid(),...base,done:false,created:ymd(new Date())};S.goals.push(g)}
     const was=!!lgEdit;lgReset();lgPut(g);$('lgMsg').textContent=was?'Ziel gespeichert':'Ziel hinzugefügt'};
-  $('lgCancel').onclick=lgReset;
+  $('lgCancel').onclick=lgReset;$('lgMode').onchange=lgMode;lgMode();
+  $('ldR').onclick=e=>{const b=e.target.closest('button');if(!b)return;ldR=+b.dataset.r;renderLifeDash()};
+  document.addEventListener('submit',e=>{const f=e.target.closest('[data-gup]');if(!f)return;e.preventDefault();const g=S.goals.find(x=>x.id===f.dataset.gup),v=parseFloat(f.querySelector('input').value);if(!g||!isFinite(v))return;if(g.mode==='num')g.curV=v;else g.pct=clamp(v,0,100);if(gProg(g)>=100&&!g.done){g.done=true;g.doneAt=ymd(new Date())}lgPut(g)});
   $('habForm').onsubmit=e=>{e.preventDefault();const v=$('habIn').value.trim();if(!v||P.habits.includes(v))return;P.habits.push(v.slice(0,60));$('habIn').value='';applyPrefs(true)};
   document.addEventListener('click',e=>{const T=e.target;
     const ld=T.closest('[data-lday]');if(ld&&!T.closest('button:not([data-lday])')){e.preventDefault();lfGo(ld.dataset.lday);location.hash='leben';return}
@@ -1507,15 +1659,15 @@ function initLife(){
     const rs=T.closest('[data-ruesave]');if(rs){const ta=document.querySelector(`textarea[data-rue="${rs.dataset.ruesave}"]`);const v=ta&&ta.value.trim();if(!v){ta&&ta.focus();return}setRue(rs.dataset.ruesave,v);return}
     const ru=T.closest('[data-rueundo]');if(ru){setRue(ru.dataset.rueundo,'');return}
     const gc=T.closest('[data-gck]');if(gc){const g=S.goals.find(x=>x.id===gc.dataset.gck);if(g){g.done=!g.done;g.doneAt=g.done?ymd(new Date()):'';lgPut(g)}return}
-    const ge=T.closest('[data-gedit]');if(ge){const g=S.goals.find(x=>x.id===ge.dataset.gedit);if(!g)return;lgEdit=g.id;$('lgTitle').value=g.title;$('lgCat').value=g.cat||LCAT[0];$('lgDue').value=g.due||'';$('lgNext').value=g.next||'';$('lgBar').hidden=false;$('lgBarT').textContent='Du bearbeitest: '+g.title;$('lgSave').textContent='Änderungen speichern';$('lgTitle').focus();return}
+    const ge=T.closest('[data-gedit]');if(ge){const g=S.goals.find(x=>x.id===ge.dataset.gedit);if(!g)return;lgEdit=g.id;$('lgTitle').value=g.title;$('lgCat').value=g.cat||LCAT[0];$('lgDue').value=g.due||'';$('lgNext').value=g.next||'';$('lgMode').value=g.mode==='num'?'num':'pct';$('lgPct').value=g.pct??'';$('lgUnit').value=g.unit||'';$('lgStart').value=g.startV??'';$('lgTarget').value=g.targetV??'';$('lgCur').value=g.curV??'';lgMode();$('lgBar').hidden=false;$('lgBarT').textContent='Du bearbeitest: '+g.title;$('lgSave').textContent='Änderungen speichern';$('lgTitle').focus();return}
     const gd=T.closest('[data-gdel]');if(gd){const g=S.goals.find(x=>x.id===gd.dataset.gdel);if(!g)return;return armDel(gd,()=>{S.goals=S.goals.filter(x=>x.id!==g.id);put('g_'+g.id,null);saveLocal();if(lgEdit===g.id)lgReset();renderGoals();renderLifeSide()})}
     const hd=T.closest('[data-hdel]');if(hd){P.habits.splice(+hd.dataset.hdel,1);applyPrefs(true);return}
-    const md=T.closest('[data-mode]');if(md){location.hash=md.dataset.mode==='life'?'leben':'dashboard'}
+    const md=T.closest('[data-mode]');if(md){location.hash=md.dataset.mode==='life'?'leben-uebersicht':'dashboard'}
   });
   window.addEventListener('resize',()=>{if(location.hash==='#leben-muster')renderLifeStats()});
 }
 
-const VIEWS=['dashboard','markt','datenbank','trades','auswertung','tagebuch','konten','einstellungen','leben','leben-archiv','leben-sticker','leben-rueck','leben-ziele','leben-muster'];
+const VIEWS=['dashboard','markt','datenbank','trades','auswertung','tagebuch','konten','einstellungen','leben-uebersicht','leben','leben-archiv','leben-sticker','leben-rueck','leben-ziele','leben-muster'];
 let lifeMode=(()=>{try{return localStorage.getItem('tj-mode')==='life'}catch(e){return false}})();
 function route(){const v=(location.hash||'#dashboard').slice(1),ok=VIEWS.includes(v)?v:'dashboard';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok));
